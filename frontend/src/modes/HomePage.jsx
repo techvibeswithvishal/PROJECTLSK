@@ -4,24 +4,33 @@ import { Link } from 'react-router-dom';
 const features = [
   {
     title: "Text ➡️ Text",
-    description: "Convert user text into AI-generated responses.",
+    description: "Type anything you want and chat with LSK—our smart AI reads your text, understands your intent, and provides instant, meaningful responses, making text conversations simple, engaging, and interactive.",
     path: "/text-to-text"
   },
   {
     title: "Voice 🎙️ ➡️ Voice 🔊",
-    description: "Real-time voice communication with AI.",
+    description: "Speak naturally and have a real-time conversation with LSK—our intelligent voice assistant listens to your words, understands them, and responds instantly, making chatting by voice easy, fun, and interactive.",
     path: "/voice-to-voice"
   },
   {
-    title: "🧍 Pose Detection",
-    description: "Detect body pose in real-time using your webcam.",
+    title: "🧍 Face-Pose Detection",
+    description: "Step in front of the camera and let LSK observe your expressions and body poses—it smartly identifies your age, interprets your feelings, and gives instant, fun feedback, making self-discovery both entertaining and interactive",
     path: "/pose-detection"
   },
   {
     title: "📄  PDF extractor",
-    description: "Upload and summarize any PDF document with AI.",
+    description: "Upload any PDF and let LSK extract all the text and data for you—our smart AI can read it aloud, provide instant access to the content, and let you download it easily, making PDF handling fast, simple, and interactive , just Drag and drop any PDF",
     path: "/PDF-extractor"
-  }
+  },
+{
+  title: "⏰ Scheduler",
+  description: "Take control of your day with LSK’s Scheduler—easily schedule your tasks, events, and reminders, track everything in one place, and stay organized effortlessly. making sure you never miss an important task while keeping your daily routine simple and stress-free.",
+  path: "/scheduler"
+}
+
+
+
+
 ];
 
 export default function HomePage() {
@@ -31,11 +40,9 @@ export default function HomePage() {
 
       {/* Heading */}
             <div className="t flex flex-col items-center justify-center text-center mt-8">
-             <h1 className="text-4xl font-bold text-gray-800">
-              🤖 Project LSK
-              </h1>
+             
                <p className="mt-4 text-lg text-gray-600">
-                      Select a mode to get started:
+                      Start here, pick your mode:
                                  </p>     
             </div> 
 

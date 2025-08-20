@@ -7,7 +7,7 @@ const Navbar = () => {
   return (
     <nav className="navbar">
       <div className="navbar-container">
-        <div className="logo">techvibeswithvishal<code style={{ color: 'red' }}>.</code>
+        <div className="logo">ModeX<code style={{ color: 'red' }}>.</code>
  </div>
         <button
           onClick={toggleTheme}

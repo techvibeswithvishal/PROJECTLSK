@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaHome, FaKeyboard, FaMicrophone, FaFilePdf, FaRunning } from "react-icons/fa";
+import { FaHome, FaKeyboard, FaMicrophone, FaFilePdf, FaRunning ,FaClock } from "react-icons/fa";
 import "../index.css";
 
 const LeftNavbar = () => {
@@ -56,6 +56,18 @@ const LeftNavbar = () => {
           <span className="link-text">Voice ➡️ Voice</span>
         )}
       </Link>
+      {/* Pose Detection */}
+      <Link
+        to="/pose-detection"
+        className={`nav-link ${location.pathname === "/pose-detection" ? "active" : ""}`}
+        onMouseEnter={() => handleHover("pose")}
+        onMouseLeave={handleMouseLeave}
+      >
+        <FaRunning />
+        {(activeItem === "pose" || location.pathname === "/pose-detection") && (
+          <span className="link-text">Pose Detection</span>
+        )}
+      </Link>
 
       {/*  PDF extractor */}
       <Link
@@ -69,19 +81,19 @@ const LeftNavbar = () => {
           <span className="link-text">PDF ➡️ Extractor</span>
         )}
       </Link>
-
-      {/* Pose Detection */}
       <Link
-        to="/pose-detection"
-        className={`nav-link ${location.pathname === "/pose-detection" ? "active" : ""}`}
-        onMouseEnter={() => handleHover("pose")}
-        onMouseLeave={handleMouseLeave}
-      >
-        <FaRunning />
-        {(activeItem === "pose" || location.pathname === "/pose-detection") && (
-          <span className="link-text">Pose Detection</span>
-        )}
-      </Link>
+  to="/scheduler"
+  className={`nav-link ${location.pathname === "/scheduler" ? "active" : ""}`}
+  onMouseEnter={() => handleHover("scheduler")}
+  onMouseLeave={handleMouseLeave}
+>
+  <FaClock />
+  {(activeItem === "scheduler" || location.pathname === "/scheduler") && (
+    <span className="link-text">Scheduler</span>
+  )}
+</Link>
+
+      
     </div>
   );
 };

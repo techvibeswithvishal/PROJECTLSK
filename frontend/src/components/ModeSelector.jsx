@@ -30,6 +30,12 @@ const ModeSelector = () => {
       description: 'Upload a PDF to get a concise summary',
       route: '/pdf-summary',
     },
+    {
+      id: 5,
+      title: '📅 Scheduler',
+      description: 'Plan, save, and manage your schedule easily',
+      route: '/scheduler',
+    },
   ];
 
   return (
