@@ -51,7 +51,7 @@ function SchedulerMode() {
     if (!tableData.length) return alert("No table to save!");
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     try {
-      await axios.post("http://localhost:5000/api/scheduler/save", { code, tableData, email: userEmail });
+      await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/save", { code, tableData, email: userEmail });
       setSaveCode(code);
       alert(userEmail 
         ? `Table saved and code sent to email: ${userEmail}` 
@@ -66,7 +66,7 @@ function SchedulerMode() {
   const loadTableByCode = async () => {
     if (!loadCode) return alert("Please enter a code!");
     try {
-      const res = await axios.post("http://localhost:5000/api/scheduler/load", { code: loadCode });
+      const res = await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/load", { code: loadCode });
       const parsed = res.data.tableData;
       setRows(parsed.length);
       setCols(parsed[0].length);
@@ -80,7 +80,7 @@ function SchedulerMode() {
     if (!loadCode) return;
     if (window.confirm(`Delete table with code ${loadCode}?`)) {
       try {
-        await axios.post("http://localhost:5000/api/scheduler/delete", { code: loadCode });
+        await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/delete", { code: loadCode });
         setTableData([]);
         alert(`Table with code ${loadCode} deleted successfully.`);
       } catch (err) {
