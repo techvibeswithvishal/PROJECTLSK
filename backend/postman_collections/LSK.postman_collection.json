@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "LSK API Collection",
+    "name": "LSK API Collection - Render",
     "_postman_id": "f8c2d1b5-1234-5678-abcd-abcdef123456",
-    "description": "Postman collection for LSK Text-to-Text and Voice-to-Voice API",
+    "description": "Postman collection for LSK Text-to-Text and Voice-to-Voice API (Render Backend)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,10 +12,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/text/",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text"]
         }
       },
@@ -27,10 +26,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/text/find?q=example",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/find?q=example",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text", "find"],
           "query": [
             {
@@ -47,20 +45,16 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" }
         ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"input\": \"what is spiritual world\",\n  \"response\": \"The spiritual world is often described as a realm beyond our physical senses...\",\n  \"reward\": 1\n}"
         },
         "url": {
-          "raw": "http://localhost:5000/api/text/",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text"]
         }
       },
@@ -71,20 +65,16 @@
       "request": {
         "method": "POST",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" }
         ],
         "body": {
           "mode": "raw",
           "raw": "[\n  {\n    \"input\": \"hello\",\n    \"response\": \"Hi there!\",\n    \"reward\": 1\n  },\n  {\n    \"input\": \"how are you\",\n    \"response\": \"I am good, thanks!\",\n    \"reward\": 1\n  }\n]"
         },
         "url": {
-          "raw": "http://localhost:5000/api/text/bulk",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/bulk",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text", "bulk"]
         }
       },
@@ -95,20 +85,16 @@
       "request": {
         "method": "PUT",
         "header": [
-          {
-            "key": "Content-Type",
-            "value": "application/json"
-          }
+          { "key": "Content-Type", "value": "application/json" }
         ],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"input\": \"new input\",\n  \"response\": \"new response\",\n  \"reward\": 2\n}"
         },
         "url": {
-          "raw": "http://localhost:5000/api/text/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/1",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text", "1"]
         }
       },
@@ -120,10 +106,9 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "http://localhost:5000/api/text/1",
-          "protocol": "http",
-          "host": ["localhost"],
-          "port": "5000",
+          "raw": "https://lsk-wl0l.onrender.com/api/text/1",
+          "protocol": "https",
+          "host": ["lsk-wl0l.onrender.com"],
           "path": ["api", "text", "1"]
         }
       },
