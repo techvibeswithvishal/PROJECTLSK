@@ -6,14 +6,14 @@ const sendEmail = async (to, subject, text) => {
     const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
-        user: process.env.EMAIL_USER, // your Gmail
-        pass: process.env.EMAIL_PASS, // app password if 2FA enabled
+        user: process.env.SMTP_USER, // matches your .env
+        pass: process.env.SMTP_PASS, // matches your .env (use app password)
       },
     });
 
     // Email options
     const mailOptions = {
-      from: process.env.EMAIL_USER,
+      from: process.env.SMTP_USER,
       to,
       subject,
       text,
