@@ -1,6 +1,25 @@
-// controllers/schedulerController.js
 const pool = require("../config/db");
 const sendEmail = require("../utils/sendEmail");
+
+// Ensure scheduler_tables exists
+const ensureTable = async () => {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS scheduler_tables (
+        code VARCHAR(10) PRIMARY KEY,
+        table_data JSONB NOT NULL,
+        email VARCHAR(255),
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    console.log("✅ scheduler_tables ensured in DB");
+  } catch (err) {
+    console.error("❌ Failed to ensure scheduler_tables:", err);
+  }
+};
+
+// Run once at server start
+ensureTable();
 
 // Save Table
 const saveTable = async (req, res) => {
@@ -9,13 +28,13 @@ const saveTable = async (req, res) => {
 
   try {
     await pool.query(
-      `INSERT INTO scheduler_tables (code, table_data)
-       VALUES ($1, $2)
+      `INSERT INTO scheduler_tables (code, table_data, email)
+       VALUES ($1, $2, $3)
        ON CONFLICT (code) DO NOTHING`,
-      [code, JSON.stringify(tableData)]
+      [code, JSON.stringify(tableData), email]
     );
 
-    // Email sending wrapped in try-catch
+    // Email sending
     if (email) {
       try {
         await sendEmail(email, "Your Scheduler Code", `Your code: ${code}`);
