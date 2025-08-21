@@ -1,22 +1,27 @@
-const pool = require("../config/db"); // PostgreSQL pool
-const sendEmail = require("../utils/sendEmail"); // email utility
+// controllers/schedulerController.js
+const pool = require("../config/db");
+const sendEmail = require("../utils/sendEmail");
 
-// Save table
+// Save Table
 const saveTable = async (req, res) => {
   const { code, tableData, email } = req.body;
+  if (!code || !tableData) return res.status(400).json({ error: "Missing code or tableData" });
 
   try {
-    // Save table in DB (stringify JSON)
     await pool.query(
-      `INSERT INTO scheduler_tables (code, table_data) 
-       VALUES ($1, $2) 
+      `INSERT INTO scheduler_tables (code, table_data)
+       VALUES ($1, $2)
        ON CONFLICT (code) DO NOTHING`,
       [code, JSON.stringify(tableData)]
     );
 
-    // Send email if provided
+    // Email sending wrapped in try-catch
     if (email) {
-      await sendEmail(email, "Your Scheduler Code", `Your code: ${code}`);
+      try {
+        await sendEmail(email, "Your Scheduler Code", `Your code: ${code}`);
+      } catch (err) {
+        console.error("Email send failed:", err);
+      }
     }
 
     res.json({ success: true, code });
@@ -26,9 +31,10 @@ const saveTable = async (req, res) => {
   }
 };
 
-// Load table
+// Load Table
 const loadTable = async (req, res) => {
   const { code } = req.body;
+  if (!code) return res.status(400).json({ error: "Missing code" });
 
   try {
     const result = await pool.query(
@@ -36,19 +42,23 @@ const loadTable = async (req, res) => {
       [code]
     );
 
-    if (result.rows.length === 0)
-      return res.status(404).json({ error: "Code not found" });
+    if (result.rows.length === 0) return res.status(404).json({ error: "Code not found" });
 
-    res.json({ tableData: result.rows[0].table_data });
+    const tableData = typeof result.rows[0].table_data === "string"
+      ? JSON.parse(result.rows[0].table_data)
+      : result.rows[0].table_data;
+
+    res.json({ tableData });
   } catch (err) {
     console.error("Load table error:", err);
     res.status(500).json({ error: "Failed to load table" });
   }
 };
 
-// Delete table
+// Delete Table
 const deleteTable = async (req, res) => {
   const { code } = req.body;
+  if (!code) return res.status(400).json({ error: "Missing code" });
 
   try {
     await pool.query("DELETE FROM scheduler_tables WHERE code = $1", [code]);

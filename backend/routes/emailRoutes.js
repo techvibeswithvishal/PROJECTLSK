@@ -1,22 +1,28 @@
-const express = require("express");
-const router = express.Router();
-const sendEmail = require("../utils/sendEmail");
+// utils/sendEmail.js
+const nodemailer = require("nodemailer");
 
-// POST /api/email
-router.post("/", async (req, res) => {
-  const { email, code } = req.body;
-  if (!email || !code) return res.status(400).json({ error: "Email and code required" });
-
-  try {
-    await sendEmail(
-      email,
-      "Your Scheduler Code",
-      `Hi! Your saved scheduler code is: ${code}`
-    );
-    res.json({ success: true, message: "Email sent successfully" });
-  } catch (err) {
-    res.status(500).json({ error: "Failed to send email" });
+const sendEmail = async (to, subject, text) => {
+  if (!process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    console.warn("SMTP credentials not set, skipping email.");
+    return;
   }
-});
 
-module.exports = router;
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: parseInt(process.env.SMTP_PORT) || 587,
+    secure: false,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS,
+    },
+  });
+
+  await transporter.sendMail({
+    from: process.env.SMTP_USER,
+    to,
+    subject,
+    text,
+  });
+};
+
+module.exports = sendEmail;

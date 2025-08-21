@@ -1,19 +1,17 @@
 // config/db.js
-require("dotenv").config();
 const { Pool } = require("pg");
 
 const pool = new Pool({
-  connectionString: process.env.DATABASE_URL, 
-  ssl: {
-    rejectUnauthorized: false, 
-  },
+  host: process.env.DB_HOST,       // Render DB host
+  user: process.env.DB_USER,       // Render DB username
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: process.env.DB_PORT || 5432,
+  ssl: { rejectUnauthorized: false } // Required for Render PostgreSQL
 });
 
-pool.connect()
-  .then(() => console.log("✅ PostgreSQL connected"))
-  .catch(err => {
-    console.error("❌ PostgreSQL connection error:", err.message);
-    process.exit(1);
-  });
+pool.on("connect", () => {
+  console.log("✅ Connected to PostgreSQL DB");
+});
 
 module.exports = pool;

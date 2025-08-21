@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+// Use environment variable for backend URL
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL;
 
 function SchedulerMode() {
   const [rows, setRows] = useState(4);
@@ -10,6 +12,7 @@ function SchedulerMode() {
   const [loadCode, setLoadCode] = useState("");
   const [userEmail, setUserEmail] = useState("");
 
+  // Generate initial table
   const generateTable = () => {
     let newTable = [];
     for (let r = 0; r < rows; r++) {
@@ -24,6 +27,7 @@ function SchedulerMode() {
     setTableData(newTable);
   };
 
+  // Handle cell text changes
   const handleCellChange = (r, c, value) => {
     const updated = tableData.map((row, rowIndex) =>
       row.map((cell, colIndex) => (rowIndex === r && colIndex === c ? value : cell))
@@ -31,6 +35,7 @@ function SchedulerMode() {
     setTableData(updated);
   };
 
+  // Download table as CSV
   const downloadCSV = () => {
     if (!tableData.length) return alert("Generate a table first!");
     let csv = tableData.map((row) => row.map((cell) => `"${cell}"`).join(","));
@@ -41,17 +46,19 @@ function SchedulerMode() {
     link.click();
   };
 
+  // Clear table and codes
   const clearTable = () => {
     setTableData([]);
     setSaveCode("");
     setLoadCode("");
   };
 
+  // Save table to backend
   const saveTableWithCode = async () => {
     if (!tableData.length) return alert("No table to save!");
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     try {
-      await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/save", { code, tableData, email: userEmail });
+      await axios.post(`${BACKEND_URL}/api/scheduler/save`, { code, tableData, email: userEmail });
       setSaveCode(code);
       alert(userEmail 
         ? `Table saved and code sent to email: ${userEmail}` 
@@ -63,10 +70,11 @@ function SchedulerMode() {
     }
   };
 
+  // Load table from backend by code
   const loadTableByCode = async () => {
     if (!loadCode) return alert("Please enter a code!");
     try {
-      const res = await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/load", { code: loadCode });
+      const res = await axios.post(`${BACKEND_URL}/api/scheduler/load`, { code: loadCode });
       const parsed = res.data.tableData;
       setRows(parsed.length);
       setCols(parsed[0].length);
@@ -76,11 +84,12 @@ function SchedulerMode() {
     }
   };
 
+  // Delete table by code
   const deleteTableByCode = async () => {
     if (!loadCode) return;
     if (window.confirm(`Delete table with code ${loadCode}?`)) {
       try {
-        await axios.post("https://lsk-wl0l.onrender.com/api/scheduler/delete", { code: loadCode });
+        await axios.post(`${BACKEND_URL}/api/scheduler/delete`, { code: loadCode });
         setTableData([]);
         alert(`Table with code ${loadCode} deleted successfully.`);
       } catch (err) {
@@ -89,16 +98,17 @@ function SchedulerMode() {
     }
   };
 
-  // Optional: add row/column
+  // Add row
   const addRow = () => {
     const newRow = Array(cols).fill("");
-    if (tableData.length === 0) generateTable();
+    if (!tableData.length) generateTable();
     else setTableData([...tableData, newRow]);
     setRows(rows + 1);
   };
 
+  // Add column
   const addCol = () => {
-    if (tableData.length === 0) generateTable();
+    if (!tableData.length) generateTable();
     else {
       const updated = tableData.map((row, rIndex) => {
         if (rIndex === 0) return [...row, `Task ${cols}`];
@@ -152,61 +162,41 @@ function SchedulerMode() {
         <button onClick={deleteTableByCode}>🗑️ Delete Table</button>
       </div>
 
-
-
-
-
-
-           <div id="tableContainer">
-  {tableData.length > 0 && (
-    <table className="scheduler-table">
-      <tbody>
-        {tableData.map((row, r) => (
-          <tr key={r}>
-            {row.map((cell, c) => (
-              <td key={c} className={r === 0 || c === 0 ? "header" : "cell"}>
-                <div className="cell-wrapper">
-                  <input
-                    type="text"
-                    value={cell}
-                    onChange={(e) => handleCellChange(r, c, e.target.value)}
-                    className="cell-input"
-                  />
-                  {r !== 0 && c !== 0 && (
-                    <input
-                      type="checkbox"
-                      onChange={(e) =>
-                        e.target.checked
-                          ? e.target.parentNode.classList.add("highlight")
-                          : e.target.parentNode.classList.remove("highlight")
-                      }
-                      className="cell-checkbox"
-                    />
-                  )}
-                </div>
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )}
-</div>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+      <div id="tableContainer">
+        {tableData.length > 0 && (
+          <table className="scheduler-table">
+            <tbody>
+              {tableData.map((row, r) => (
+                <tr key={r}>
+                  {row.map((cell, c) => (
+                    <td key={c} className={r === 0 || c === 0 ? "header" : "cell"}>
+                      <div className="cell-wrapper">
+                        <input
+                          type="text"
+                          value={cell}
+                          onChange={(e) => handleCellChange(r, c, e.target.value)}
+                          className="cell-input"
+                        />
+                        {r !== 0 && c !== 0 && (
+                          <input
+                            type="checkbox"
+                            onChange={(e) =>
+                              e.target.checked
+                                ? e.target.parentNode.classList.add("highlight")
+                                : e.target.parentNode.classList.remove("highlight")
+                            }
+                            className="cell-checkbox"
+                          />
+                        )}
+                      </div>
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
     </div>
   );
 }

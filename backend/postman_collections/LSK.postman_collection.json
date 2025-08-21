@@ -1,8 +1,8 @@
 {
   "info": {
-    "name": "LSK API Collection - Render",
+    "name": "LSK API Collection",
     "_postman_id": "f8c2d1b5-1234-5678-abcd-abcdef123456",
-    "description": "Postman collection for LSK Text-to-Text and Voice-to-Voice API (Render Backend)",
+    "description": "Postman collection for LSK Text-to-Text and Voice-to-Voice API using environment variable for backend URL",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -12,10 +12,9 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text"]
+          "raw": "{{BASE_URL}}/api/text/",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text"]
         }
       },
       "response": []
@@ -26,15 +25,11 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/find?q=example",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text", "find"],
+          "raw": "{{BASE_URL}}/api/text/find?q=example",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text","find"],
           "query": [
-            {
-              "key": "q",
-              "value": "example"
-            }
+            { "key": "q", "value": "example" }
           ]
         }
       },
@@ -52,10 +47,9 @@
           "raw": "{\n  \"input\": \"what is spiritual world\",\n  \"response\": \"The spiritual world is often described as a realm beyond our physical senses...\",\n  \"reward\": 1\n}"
         },
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text"]
+          "raw": "{{BASE_URL}}/api/text/",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text"]
         }
       },
       "response": []
@@ -72,10 +66,9 @@
           "raw": "[\n  {\n    \"input\": \"hello\",\n    \"response\": \"Hi there!\",\n    \"reward\": 1\n  },\n  {\n    \"input\": \"how are you\",\n    \"response\": \"I am good, thanks!\",\n    \"reward\": 1\n  }\n]"
         },
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/bulk",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text", "bulk"]
+          "raw": "{{BASE_URL}}/api/text/bulk",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text","bulk"]
         }
       },
       "response": []
@@ -92,10 +85,9 @@
           "raw": "{\n  \"input\": \"new input\",\n  \"response\": \"new response\",\n  \"reward\": 2\n}"
         },
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/1",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text", "1"]
+          "raw": "{{BASE_URL}}/api/text/1",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text","1"]
         }
       },
       "response": []
@@ -106,10 +98,9 @@
         "method": "DELETE",
         "header": [],
         "url": {
-          "raw": "https://lsk-wl0l.onrender.com/api/text/1",
-          "protocol": "https",
-          "host": ["lsk-wl0l.onrender.com"],
-          "path": ["api", "text", "1"]
+          "raw": "{{BASE_URL}}/api/text/1",
+          "host": ["{{BASE_URL}}"],
+          "path": ["api","text","1"]
         }
       },
       "response": []
