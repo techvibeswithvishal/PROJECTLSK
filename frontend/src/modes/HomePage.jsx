@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Typewriter } from 'react-simple-typewriter';
 
 const features = [
   {
@@ -39,12 +40,22 @@ export default function HomePage() {
 
 
       {/* Heading */}
-            <div className="t flex flex-col items-center justify-center text-center mt-8">
-             
-               <p className="mt-4 text-lg text-gray-600">
-                      Start here, pick your mode:
-                                 </p>     
-            </div> 
+            
+
+     <div className="t flex flex-col items-center justify-center text-center mt-8">
+           <p className="mt-4 text-lg text-gray-600 font-mono">
+                   <Typewriter
+                 words={["Hello! I’m LSK, ready to assist you with these modes. Click and let’s tackle it as a team!"]}
+                 loop={1}
+                 cursor
+                  cursorStyle="|"
+                 typeSpeed={50}
+                      deleteSpeed={20}
+                   delaySpeed={1000}
+                        />
+                            </p>
+                            </div>
+
 
 
 
