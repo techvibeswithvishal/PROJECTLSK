@@ -4,7 +4,7 @@ const dotenv = require("dotenv");
 const path = require("path"); // <-- needed for sendFile
 
 const messageRoutes = require("./routes/messageRoutes");
-const newmessageRoutes = require("./routes/newmessageRoutes");
+const newmessageRoutes = require("./routes/newMessageRoutes");
 const emailRoutes = require("./routes/emailRoutes");
 const schedulerRoutes = require("./routes/schedulerRoutes");
 const errorHandler = require("./middleware/errorHandler");
