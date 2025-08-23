@@ -1,39 +1,38 @@
-// frontend/src/rl/voiceAgent.js
-
 let exampleData = [];
 
-// Load example.json once when the module is imported
+// Load example data from frontend static JSON or backend dynamically
 (async () => {
-  try {
-    const res = await fetch("/assets/example.json");
-    exampleData = await res.json();
-    console.log(`✅ voiceAgent loaded example.json: ${exampleData.length} items`);
-  } catch (err) {
-    console.error("❌ Failed to load example.json:", err);
-  }
-})();
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || window.location.origin;
+  const files = ["/assets/example.json", `${BACKEND_URL}/api/newexample`];
 
-function levenshteinDistance(a, b) {
-  const dp = Array(a.length + 1)
-    .fill(null)
-    .map(() => Array(b.length + 1).fill(0));
-
-  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      if (a[i - 1] === b[j - 1]) dp[i][j] = dp[i - 1][j - 1];
-      else {
-        dp[i][j] = 1 + Math.min(
-          dp[i - 1][j],    
-          dp[i][j - 1],    
-          dp[i - 1][j - 1] 
-        );
+  for (let file of files) {
+    try {
+      const res = await fetch(file, { cache: "no-store" });
+      if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+        const json = await res.json();
+        exampleData = [...exampleData, ...json];
+        console.log(`✅ voiceAgent loaded: ${file}`, json.length);
       }
+    } catch (err) {
+      console.warn(`⚠️ Failed to load ${file}:`, err);
     }
   }
+  localStorage.setItem("exampleData", JSON.stringify(exampleData));
+  window.exampleData = exampleData;
+})();
 
+// Utility functions
+function levenshteinDistance(a, b) {
+  const dp = Array(a.length + 1).fill(null).map(() => Array(b.length + 1).fill(0));
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = a[i - 1] === b[j - 1]
+        ? dp[i - 1][j - 1]
+        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+    }
+  }
   return dp[a.length][b.length];
 }
 
@@ -41,66 +40,96 @@ function normalize(str) {
   return str.toLowerCase().trim().replace(/[^\w\s]/g, "");
 }
 
-function similarityScore(s1, s2) {
-  s1 = normalize(s1);
-  s2 = normalize(s2);
-
-  if (!s1.length && !s2.length) return 1;
-  if (!s1.length || !s2.length) return 0;
-
-  const longer = s1.length > s2.length ? s1 : s2;
-  const shorter = s1.length > s2.length ? s2 : s1;
-  const distance = levenshteinDistance(longer, shorter);
-
-  return (longer.length - distance) / longer.length;
+// Word-overlap fuzzy scoring
+function wordOverlapScore(s1, s2) {
+  const words1 = new Set(normalize(s1).split(" "));
+  const words2 = new Set(normalize(s2).split(" "));
+  const common = [...words1].filter(word => words2.has(word));
+  return common.length / Math.max(words1.size, words2.size);
 }
 
-export default {
-  /**
-   * Respond based on input matching exampleData 'input' field
-   * @param {string} input 
-   * @returns {Promise<string>}
-   */
-  async act(input) {
-    if (!input || typeof input !== "string") {
-      return "Sorry, I didn't hear anything. Could you say that again?";
-    }
+// Synonym replacement
+const synonyms = {
+  "define": ["what is", "explain", "describe"],
+  "computer": ["pc", "laptop", "machine"],
+  "energy": ["power", "electricity"],
+  "solar": ["sunlight"]
+};
 
-    if (!exampleData.length) {
-     return "Hmm... that question isn’t in my knowledge library yet, Vishal ✨. But I’d love to talk about the mysteries of the spiritual world. If you want, ask me — 'What is spiritual world?'";
+function replaceSynonyms(text) {
+  let normalized = normalize(text);
+  for (const key in synonyms) {
+    synonyms[key].forEach(syn => {
+      normalized = normalized.replace(new RegExp(`\\b${syn}\\b`, "gi"), key);
+    });
+  }
+  return normalized;
+}
 
-    }
+// Combined fuzzy score
+function fuzzyScore(s1, s2) {
+  const a = replaceSynonyms(s1);
+  const b = replaceSynonyms(s2);
+  const lev = (levenshteinDistance(a, b) / Math.max(a.length, 1));
+  const word = wordOverlapScore(a, b);
+  return 0.5 * (1 - lev) + 0.5 * word; // weighted combination
+}
 
-    let bestMatch = null;
-    let highestScore = 0;
+// Get top N matches
+function getTopMatches(input, data, topN = 3) {
+  const scored = data.map(item => ({ item, score: fuzzyScore(input, item.input) }));
+  scored.sort((a, b) => b.score - a.score);
+  return scored.filter(s => s.score >= 0.4).slice(0, topN);
+}
 
-    for (const item of exampleData) {
-      // Use your keys: 'input' and 'response'
-      const score = similarityScore(input, item.input);
-      if (score > highestScore) {
-        highestScore = score;
-        bestMatch = item;
-      }
-    }
-
-    const THRESHOLD = 0.6;
-
-    if (bestMatch && highestScore >= THRESHOLD) {
-      return bestMatch.response;
+// Slow response for human-like typing
+function slowResponse(text, onChunk) {
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < text.length) {
+      onChunk(text.slice(0, i + 1));
+      i++;
     } else {
-     
-     const fallbackResponses = [
-  "Hmm... that question isn’t in my knowledge library yet, Vishal ✨. But I’d love to talk about the mysteries of the spiritual world. Try asking — 'What is spiritual world?'",
-  "Oops 😅, I don’t have an answer for that yet, Vishal. But hey, we could explore something deep — like the spiritual world! You can ask me — 'What is spiritual world?'",
-  "That one’s not in my book yet 📚, Vishal. But I’m always excited to chat about the spiritual side of life. Ask me — 'What is spiritual world?'",
-  "Interesting question, Vishal, but I don’t have the data for it yet. Maybe we can dive into the wonders of the spiritual world — just ask me!",
-  "I’m still learning about that, Vishal 🌱. But the spiritual world? Now *that’s* something fascinating. You can say — 'What is spiritual world?'"
-];
-
-// Example usage:
-return fallbackResponses[Math.floor(Math.random() * fallbackResponses.length)];
-
-
+      clearInterval(interval);
     }
-  },
+  }, 50); // adjust for speed
+}
+
+// Main agent
+export default {
+  async act(input, onChunk = null) {
+    if (!input || typeof input !== "string") {
+      const msg = "Sorry, I didn't hear anything. 😅";
+      if (onChunk) slowResponse(msg, onChunk);
+      return msg;
+    }
+
+    const data = window.exampleData || exampleData || [];
+    if (!data.length) {
+      const msg = "Hmm… no knowledge data loaded yet. 🌱";
+      if (onChunk) slowResponse(msg, onChunk);
+      return msg;
+    }
+
+    const topMatches = getTopMatches(input, data);
+
+    let response = "";
+    if (topMatches.length) {
+      if (topMatches[0].score >= 0.6) {
+        // Best match is good enough
+        response = topMatches[0].item.response;
+      } else {
+        // Friendly suggestions for partial matches
+        const suggestions = topMatches.map(m => `'${m.item.input}'`).join(", ");
+        response = `hmmm  yes I found a few things that might help you: ${suggestions}. Which one would you like me to explore? 😊`;
+      }
+    } else {
+      // No match found
+      const randomItem = data[Math.floor(Math.random() * data.length)];
+      response = `Hmm… I’m not sure about that 😅. Maybe you wanted to ask: '${randomItem.input}'?`;
+    }
+
+    if (onChunk) slowResponse(response, onChunk);
+    return response;
+  }
 };

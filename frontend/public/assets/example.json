@@ -1078,5 +1078,47 @@
     "input": "what is cloud computing",
     "response": "Cloud computing delivers computing services like storage and servers over the internet.",
     "reward": 1
+  },
+  {
+    "id": 181,
+    "input": "how is my coding progress",
+    "response": "You’re doing great, Vishal! Every day your coding skills are getting sharper. 🚀",
+    "reward": 1
+  },
+  {
+    "id": 182,
+    "input": "am i improving",
+    "response": "Yes, Vishal! I can see your improvement in the way you think and solve problems.",
+    "reward": 1
+  },
+  {
+    "id": 183,
+    "input": "who are you",
+    "response": "I’m your AI Buddy — here to chat, code, and learn with you!",
+    "reward": 1
+  },
+  {
+    "id": 184,
+    "input": "what is computer",
+    "response": "A computer is an electronic device that processes data to give meaningful output.",
+    "reward": 1
+  },
+  {
+    "id": 185,
+    "input": "What is AI?",
+    "response": "AI is artificial intelligence.",
+    "reward": 1
+  },
+  {
+    "id": 186,
+    "input": "What is ML?",
+    "response": "ML is machine learning.",
+    "reward": 1
+  },
+  {
+    "id": 187,
+    "input": "What is Python?",
+    "response": "Python is a programming language.",
+    "reward": 2
   }
 ]

@@ -18,6 +18,8 @@ const VoiceToVoiceMode = () => {
   const isSpeaking = useRef(false);
   const lastResponse = useRef("");
 
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || window.location.origin;
+
   // Load voices
   useEffect(() => {
     const loadVoices = () => {
@@ -39,30 +41,42 @@ const VoiceToVoiceMode = () => {
     loadVoices();
   }, [selectedVoiceURI]);
 
-  // Load example data & permissions
+  // Load example data
   useEffect(() => {
     const loadExampleData = async () => {
-      try {
-        const res = await fetch(`${import.meta.env.BASE_URL}assets/example.json`, { cache: "no-store" });
-        const data = await res.json();
-        window.exampleData = data;
-        localStorage.setItem("exampleData", JSON.stringify(data));
-        console.log("✅ Example data loaded:", data.length);
-      } catch (err) {
-        console.error("❌ Failed to load example.json:", err);
+      let data = [];
+      const files = [
+        "/assets/example.json",
+        `${BACKEND_URL}/api/newexample`
+      ];
+
+      for (let file of files) {
+        try {
+          const res = await fetch(file, { cache: "no-store" });
+          if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+            const json = await res.json();
+            data = [...data, ...json];
+            console.log(`✅ Loaded: ${file}`, json.length);
+          } else throw new Error("Not JSON or fetch failed");
+        } catch (err) {
+          console.warn(`⚠️ Failed to load ${file}:`, err);
+        }
       }
+
+      window.exampleData = data;
+      localStorage.setItem("exampleData", JSON.stringify(data));
+      console.log("✅ Combined exampleData ready:", data.length);
     };
+
     loadExampleData();
 
     if (navigator.permissions) {
       navigator.permissions.query({ name: "microphone" }).then((result) => {
         setPermissionGranted(result.state === "granted");
-        result.onchange = () => {
-          setPermissionGranted(result.state === "granted");
-        };
+        result.onchange = () => setPermissionGranted(result.state === "granted");
       });
     }
-  }, []);
+  }, [BACKEND_URL]);
 
   const speakResponse = (text) => {
     if (!text) return;
@@ -76,9 +90,7 @@ const VoiceToVoiceMode = () => {
       isSpeaking.current = false;
       setResponse(text);
       setTranscript("");
-      if (!isPaused.current && !isListening) {
-        startRecognition();
-      }
+      if (!isPaused.current && !isListening) startRecognition();
     };
     speechSynthesis.speak(utterance);
   };
@@ -110,7 +122,10 @@ const VoiceToVoiceMode = () => {
           if (text === "stop") {
             isPaused.current = true;
             setResponse("Paused. Say 'start' to continue listening.");
-            silenceTimer.current = setTimeout(() => { isPaused.current = false; setResponse("Listening..."); }, 3000);
+            silenceTimer.current = setTimeout(() => {
+              isPaused.current = false;
+              setResponse("Listening...");
+            }, 3000);
             return;
           }
 
@@ -133,27 +148,20 @@ const VoiceToVoiceMode = () => {
 
         recognition.onerror = (e) => {
           console.warn("⚠️ Speech recognition error:", e.error);
-          let msg = `Speech recognition error: ${e.error}`;
           if (e.error === "not-allowed" || e.error === "permission-denied") {
             setPermissionGranted(false);
-            msg = "Microphone permission denied. Please allow access.";
+            setResponse("Microphone permission denied. Please allow access.");
           } else if (e.error === "network") {
-            msg = "⚠️ Speech recognition service unavailable. Check your internet connection.";
+            setResponse("⚠️ Speech recognition service unavailable. Check your internet connection.");
           }
-          setResponse(msg);
 
-          // Auto-restart recognition after 1 sec for most errors
-          if (recognitionRef.current) {
-            recognitionRef.current.abort();
-            restartTimeout.current = setTimeout(() => startRecognition(), 1000);
-          }
+          recognitionRef.current?.abort();
+          restartTimeout.current = setTimeout(() => startRecognition(), 1000);
         };
 
         recognition.onend = () => {
           if (isListening && !isPaused.current) {
-            restartTimeout.current = setTimeout(() => {
-              if (recognitionRef.current) recognitionRef.current.start();
-            }, 1000);
+            restartTimeout.current = setTimeout(() => recognitionRef.current?.start(), 1000);
           }
         };
 
@@ -170,10 +178,8 @@ const VoiceToVoiceMode = () => {
   };
 
   const stopRecognition = () => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      recognitionRef.current = null;
-    }
+    recognitionRef.current?.stop();
+    recognitionRef.current = null;
     clearTimeout(silenceTimer.current);
     clearTimeout(restartTimeout.current);
     setIsListening(false);
@@ -184,8 +190,7 @@ const VoiceToVoiceMode = () => {
   };
 
   const toggleListening = () => {
-    if (isListening) stopRecognition();
-    else startRecognition();
+    isListening ? stopRecognition() : startRecognition();
   };
 
   const handleVoiceChange = (e) => {
@@ -204,9 +209,7 @@ const VoiceToVoiceMode = () => {
       </button>
 
       {permissionGranted === false && (
-        <p className="mb-4 text-red-500">
-          Microphone permission denied. Please allow access in browser settings.
-        </p>
+        <p className="mb-4 text-red-500">Microphone permission denied. Please allow access in browser settings.</p>
       )}
 
       <div className="mb-4">
