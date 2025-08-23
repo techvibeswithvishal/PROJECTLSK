@@ -16,9 +16,9 @@ const VoiceToVoiceMode = () => {
   const isPaused = useRef(false);
   const restartTimeout = useRef(null);
   const isSpeaking = useRef(false);
-  const lastResponse = useRef("");  // Store last AI reply
+  const lastResponse = useRef("");
 
-  // Load voices on mount
+  // Load voices
   useEffect(() => {
     const loadVoices = () => {
       const availableVoices = speechSynthesis.getVoices();
@@ -33,22 +33,26 @@ const VoiceToVoiceMode = () => {
         );
       }
     };
-
     if (speechSynthesis.onvoiceschanged !== undefined) {
       speechSynthesis.onvoiceschanged = loadVoices;
     }
     loadVoices();
   }, [selectedVoiceURI]);
 
-  // Load example data & permissions on mount
+  // Load example data & permissions
   useEffect(() => {
-    fetch("/assets/example.json")
-      .then((res) => res.json())
-      .then((data) => {
+    const loadExampleData = async () => {
+      try {
+        const res = await fetch(`${import.meta.env.BASE_URL}assets/example.json`, { cache: "no-store" });
+        const data = await res.json();
         window.exampleData = data;
         localStorage.setItem("exampleData", JSON.stringify(data));
-      })
-      .catch((err) => console.error("❌ Failed to load example data:", err));
+        console.log("✅ Example data loaded:", data.length);
+      } catch (err) {
+        console.error("❌ Failed to load example.json:", err);
+      }
+    };
+    loadExampleData();
 
     if (navigator.permissions) {
       navigator.permissions.query({ name: "microphone" }).then((result) => {
@@ -62,75 +66,55 @@ const VoiceToVoiceMode = () => {
 
   const speakResponse = (text) => {
     if (!text) return;
-
     isSpeaking.current = true;
     const utterance = new SpeechSynthesisUtterance(text);
     if (voices.length > 0) {
       const voice = voices.find((v) => v.voiceURI === selectedVoiceURI);
       if (voice) utterance.voice = voice;
     }
-
     utterance.onend = () => {
       isSpeaking.current = false;
-      setResponse(text);    // Keep the response displayed
+      setResponse(text);
       setTranscript("");
-      if (!isPaused.current) {
-        // Restart listening after speaking
-        if (recognitionRef.current && !isListening) {
-          startRecognition();
-        }
+      if (!isPaused.current && !isListening) {
+        startRecognition();
       }
     };
-
     speechSynthesis.speak(utterance);
   };
 
   const startRecognition = () => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-      console.error("❌ SpeechRecognition not supported.");
-      setResponse("Speech Recognition not supported in this browser.");
+      setResponse("❌ SpeechRecognition not supported.");
       return;
     }
 
     navigator.mediaDevices.getUserMedia({ audio: true })
       .then(() => {
         setPermissionGranted(true);
-
         const recognition = new SpeechRecognition();
         recognition.lang = "en-US";
         recognition.continuous = true;
         recognition.interimResults = true;
 
-        recognition.onresult = (event) => {
+        recognition.onresult = async (event) => {
           const lastResult = event.results[event.results.length - 1];
           const text = lastResult[0].transcript.trim().toLowerCase();
           setTranscript(text);
 
           clearTimeout(silenceTimer.current);
 
-          if (isSpeaking.current) {
-            // If AI is speaking, ignore new inputs
-            return;
-          }
+          if (isSpeaking.current || isPaused.current) return;
 
           if (text === "stop") {
             isPaused.current = true;
-            setResponse("Paused. Please ask your next question.");
-            setTranscript("");
-            silenceTimer.current = setTimeout(() => {
-              isPaused.current = false;
-              setResponse("Listening...");
-            }, 3000);
-            return;
-          }
-
-          if (isPaused.current) {
+            setResponse("Paused. Say 'start' to continue listening.");
+            silenceTimer.current = setTimeout(() => { isPaused.current = false; setResponse("Listening..."); }, 3000);
             return;
           }
 
           if (text === "repeat") {
-            // Repeat last response
             speakResponse(lastResponse.current);
             setTranscript("");
             return;
@@ -139,9 +123,8 @@ const VoiceToVoiceMode = () => {
           silenceTimer.current = setTimeout(async () => {
             if (text) {
               const aiReply = await voiceAgent.act(text);
-              lastResponse.current = aiReply;  // Save last response
+              lastResponse.current = aiReply;
               setResponse(aiReply);
-
               speakResponse(aiReply);
               setTranscript("");
             }
@@ -149,16 +132,25 @@ const VoiceToVoiceMode = () => {
         };
 
         recognition.onerror = (e) => {
-          console.error("Speech recognition error:", e.error);
+          console.warn("⚠️ Speech recognition error:", e.error);
+          let msg = `Speech recognition error: ${e.error}`;
           if (e.error === "not-allowed" || e.error === "permission-denied") {
             setPermissionGranted(false);
-            setResponse("Microphone permission denied. Please allow access.");
-            stopRecognition();
+            msg = "Microphone permission denied. Please allow access.";
+          } else if (e.error === "network") {
+            msg = "⚠️ Speech recognition service unavailable. Check your internet connection.";
+          }
+          setResponse(msg);
+
+          // Auto-restart recognition after 1 sec for most errors
+          if (recognitionRef.current) {
+            recognitionRef.current.abort();
+            restartTimeout.current = setTimeout(() => startRecognition(), 1000);
           }
         };
 
         recognition.onend = () => {
-          if (isListening && !isSpeaking.current && !isPaused.current) {
+          if (isListening && !isPaused.current) {
             restartTimeout.current = setTimeout(() => {
               if (recognitionRef.current) recognitionRef.current.start();
             }, 1000);
@@ -171,7 +163,7 @@ const VoiceToVoiceMode = () => {
         setResponse("Listening...");
       })
       .catch((err) => {
-        console.error("Microphone permission error:", err);
+        console.error("Microphone error:", err);
         setPermissionGranted(false);
         setResponse("Microphone permission denied. Please allow access.");
       });
@@ -192,11 +184,8 @@ const VoiceToVoiceMode = () => {
   };
 
   const toggleListening = () => {
-    if (isListening) {
-      stopRecognition();
-    } else {
-      startRecognition();
-    }
+    if (isListening) stopRecognition();
+    else startRecognition();
   };
 
   const handleVoiceChange = (e) => {
@@ -207,12 +196,9 @@ const VoiceToVoiceMode = () => {
   return (
     <div className="p-4 text-white">
       <h2 className="text-2xl font-semibold mb-4">🎤 Voice to Voice</h2>
-
       <button
         onClick={toggleListening}
-        className={`mb-4 px-4 py-2 rounded-lg text-white ${
-          isListening ? "bg-red-500" : "bg-green-500"
-        }`}
+        className={`mb-4 px-4 py-2 rounded-lg text-white ${isListening ? "bg-red-500" : "bg-green-500"}`}
       >
         {isListening ? "Stop Listening" : "Start Listening"}
       </button>
@@ -224,15 +210,8 @@ const VoiceToVoiceMode = () => {
       )}
 
       <div className="mb-4">
-        <label htmlFor="voiceSelect" className="mr-2 font-bold">
-          Select Voice:
-        </label>
-        <select
-          id="voiceSelect"
-          value={selectedVoiceURI}
-          onChange={handleVoiceChange}
-          className="text-black p-1 rounded"
-        >
+        <label htmlFor="voiceSelect" className="mr-2 font-bold">Select Voice:</label>
+        <select id="voiceSelect" value={selectedVoiceURI} onChange={handleVoiceChange} className="text-black p-1 rounded">
           {voices.map((voice) => (
             <option key={voice.voiceURI} value={voice.voiceURI}>
               {voice.name} {voice.lang} {voice.gender || ""}
