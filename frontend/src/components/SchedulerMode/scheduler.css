@@ -1,0 +1,386 @@
+/* === Theme Variables === */
+:root {
+  --bg-color: #fff;
+  --text-color: #111;
+  --header-bg: #f0f0f0;
+  --border-color: #ccc;
+  --cell-bg: #fff;
+  --highlight-bg: #d4edda;
+  --input-bg: #fff;
+  --input-text: #111;
+  --button-bg: #3b82f6;
+  --button-hover: #2563eb;
+  --shadow-color: rgba(0,0,0,0.15);
+}
+
+/* === Dark Theme Variables === */
+body.dark-mode {
+  --bg-color: #1f2937;
+  --text-color: #f9fafb;
+  --header-bg: #374151;
+  --border-color: #4b5563;
+  --cell-bg: #111827;
+  --highlight-bg: #2563eb;
+  --input-bg: #1f2937;
+  --input-text: #f9fafb;
+  --button-bg: #3b82f6;
+  --button-hover: #2563eb;
+  --shadow-color: rgba(0,0,0,0.5);
+}
+
+/* === Body & General === */
+body {
+  overflow-x: auto;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  font-family: "Inter", Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  transition: all 0.4s ease;
+}
+
+/* === Scheduler Table Container Animation === */
+#tableContainer {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeInUp 0.5s forwards;
+}
+
+@keyframes fadeInUp {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Scheduler Table === */
+.scheduler-table {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 20px;
+  box-shadow: 0 4px 10px var(--shadow-color);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.scheduler-table td {
+  border: 1px solid var(--border-color);
+  padding: 8px 12px;
+  min-width: 120px;
+  background-color: var(--cell-bg);
+  color: var(--text-color);
+  white-space: nowrap;
+  vertical-align: middle;
+  transition: all 0.3s ease;
+}
+
+/* Header Cells */
+.scheduler-table .header {
+  position: sticky;
+  top: 0;
+  background-color: var(--header-bg);
+  z-index: 2;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-color);
+  font-size: 1rem;
+}
+
+/* === Cells & Inputs === */
+.cell-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: transform 0.2s ease;
+}
+
+.cell-wrapper:hover {
+  transform: scale(1.03);
+}
+
+.cell-input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.cell-input:focus {
+  outline: none;
+  border-color: var(--button-bg);
+  box-shadow: 0 0 6px var(--button-bg);
+}
+
+.cell-checkbox {
+  margin-left: 8px;
+  width: 20px;
+  height: 20px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.cell-checkbox:hover {
+  transform: scale(1.2);
+}
+
+/* Highlight for Checked Cells */
+.highlight {
+  background-color: var(--highlight-bg) !important;
+  color: var(--text-color) !important;
+  font-weight: 600;
+  transition: all 0.3s ease;
+}
+
+/* === Buttons === */
+button {
+  padding: 8px 14px;
+  border: none;
+  background-color: var(--button-bg);
+  color: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: all 0.3s ease, transform 0.2s ease;
+}
+
+button:hover {
+  background-color: var(--button-hover);
+  transform: scale(1.05);
+}
+
+/* === Controls === */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+  align-items: center;
+}
+
+.controls label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.controls input[type="number"],
+.controls input[type="text"],
+.controls input[type="email"] {
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color);
+  background-color: var(--input-bg);
+  color: var(--input-text);
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.controls input:focus {
+  outline: none;
+  border-color: var(--button-bg);
+  box-shadow: 0 0 6px var(--button-bg);
+}
+
+/* === Code Display === */
+.code-display {
+  font-weight: bold;
+  color: var(--button-bg);
+  margin-left: 8px;
+  transition: all 0.3s ease;
+}
+
+/* === Responsive === */
+@media (max-width: 768px) {
+  .scheduler-table td {
+    min-width: 90px;
+    font-size: 14px;
+  }
+}
+
+/* === SchedulerCalendar Card Wrapper === */
+.scheduler-calendar-card {
+  background-color: var(--cell-bg);
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px var(--shadow-color);
+  width: 100%;
+  max-width: 600px;
+  margin: auto;
+  transition: all 0.3s ease;
+  overflow: visible; /* ensures full calendar visibility */
+}
+
+/* === Calendar Root === */
+.react-calendar {
+  width: 100% !important;
+  background-color: var(--cell-bg);
+  color: var(--text-color);
+  border: none;
+  border-radius: 12px;
+  font-family: Arial, sans-serif;
+  transition: all 0.3s ease;
+  overflow: visible !important;
+  box-sizing: border-box;
+}
+
+/* === Calendar Navigation === */
+.react-calendar__navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  margin-bottom: 12px;
+  background-color: var(--header-bg);
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--text-color);
+  overflow: visible !important;
+  z-index: 10;
+}
+
+/* Navigation label (month/year) */
+.react-calendar__navigation__label {
+  flex: 1;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-color);
+  white-space: nowrap;
+  overflow: visible !important;
+  z-index: 20;
+}
+
+/* Navigation buttons */
+.react-calendar__navigation button {
+  background-color: var(--button-bg);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.react-calendar__navigation button:hover {
+  background-color: var(--button-hover);
+}
+
+/* Weekdays row */
+.react-calendar__month-view__weekdays {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+/* Days / Tiles */
+.react-calendar__tile {
+  text-align: center;
+  padding: 12px 0;
+  border-radius: 8px;
+  background-color: var(--cell-bg);
+  color: var(--text-color);
+  transition: all 0.3s ease;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+/* Today Highlight */
+.react-calendar__tile--now {
+  background-color: var(--highlight-bg);
+  color: #fff;
+  font-weight: bold;
+  border-radius: 50%;
+}
+
+/* Selected date */
+.react-calendar__tile--active {
+  background-color: var(--button-bg);
+  color: #fff;
+  border-radius: 50%;
+}
+
+/* Hover effect */
+.react-calendar__tile:hover {
+  transform: scale(1.05);
+  background-color: var(--button-hover);
+  color: #fff;
+}
+
+/* Neighboring month */
+.react-calendar__month-view__days__day--neighboringMonth {
+  color: var(--border-color);
+}
+
+/* Dark mode overrides */
+body.dark-mode .react-calendar {
+  background-color: var(--cell-bg);
+  color: var(--text-color);
+}
+
+body.dark-mode .react-calendar__navigation {
+  background-color: var(--header-bg);
+}
+
+body.dark-mode .react-calendar__tile--now,
+body.dark-mode .react-calendar__tile--active {
+  color: #fff;
+}
+
+/* Smooth scale effect on calendar card */
+.scheduler-calendar-card:hover {
+  transform: scale(1.02);
+  transition: transform 0.3s ease;
+}
+
+/* === Table Hover Animation Enhancement === */
+.scheduler-table td {
+  transform: translateY(0);
+  transition: transform 0.3s ease, background-color 0.3s ease;
+}
+
+.scheduler-table td:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 10px var(--shadow-color);
+}
+
+
+
+
+
+/* ===== Stylish Divider ===== */
+.hr-divider {
+  border: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  margin: 20px 0;
+  border-radius: 6px;
+  opacity: 0;
+  width: 0;
+  animation: fadeInWidth 0.6s forwards;
+}
+
+/* Animation for divider */
+@keyframes fadeInWidth {
+  from {
+    width: 0;
+    opacity: 0;
+  }
+  to {
+    width: 100%;
+    opacity: 1;
+  }
+}
+
+/* Optional: Hover glow effect */
+.hr-divider:hover {
+  box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
+  transition: all 0.3s ease;
+}
