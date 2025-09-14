@@ -1,7 +1,7 @@
 import React from "react";
 import { FaInstagram, FaLinkedin, FaYoutube, FaTwitter } from "react-icons/fa";
 
-
+import "../styles/footer.css";
 const Footer = () => {
   return (
     <footer className="footer">

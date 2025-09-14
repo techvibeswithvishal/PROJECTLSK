@@ -1,0 +1,266 @@
+.homepage-container {
+  min-height: 100vh;
+  background: var(--color-bg, #f9fafb);
+  padding: 1rem;
+}
+
+/* Dark Mode Override */
+.dark .homepage-container {
+  background: #111827;
+}
+
+/* Search Bar */
+.search-container {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.search-input {
+  width: 100%;
+  max-width: 380px;
+  padding: 0.6rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  outline: none;
+  background: var(--color-card-bg, white);
+  color: #111827;
+}
+
+.dark .search-input {
+  background: #1f2937;
+  color: #f3f4f6;
+  border-color: #374151;
+}
+
+.search-input:focus {
+  box-shadow: 0 0 0 2px var(--color-accent, #2563eb);
+}
+
+/* User Info */
+.user-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 720px;
+  margin: 1rem auto;
+}
+
+.user-profile {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.profile-pic {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+}
+
+.logout-btn {
+  background: #ef4444;
+  color: white;
+  padding: 0.3rem 0.9rem;
+  border-radius: 0.5rem;
+}
+
+/* Typewriter Section */
+.typewriter-section {
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+.typewriter-text {
+  font-size: 1rem;
+  color: var(--color-text-secondary, #4b5563);
+}
+
+.dark .typewriter-text {
+  color: #d1d5db;
+}
+
+/* Tabs */
+.tab-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.tab-btn {
+  background: #e5e7eb;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  color: #111827;
+  transition: all 0.3s ease;
+}
+
+.dark .tab-btn {
+  background: #374151;
+  color: #e5e7eb;
+}
+
+.tab-btn.active {
+  background: #2563eb;
+  color: white;
+}
+
+/* Grid */
+.homepage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  max-width: 1000px;
+  margin: 2rem auto;
+}
+
+/* Mode Card */
+.mode-card {
+  background: var(--color-card-bg, white);
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dark .mode-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.mode-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.mode-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--color-text, #1f2937);
+}
+
+.dark .mode-title {
+  color: #f9fafb;
+}
+
+.mode-description {
+  font-size: 0.9rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin: 0.5rem 0;
+}
+
+.dark .mode-description {
+  color: #d1d5db;
+}
+
+.try-now {
+  font-size: 0.85rem;
+  color: #2563eb;
+  margin-top: 0.5rem;
+}
+
+/* Add Mode Card */
+.add-mode-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed #9ca3af;
+  border-radius: 0.75rem;
+  font-size: 2rem;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.add-mode-card:hover {
+  background: #f3f4f6;
+}
+
+.dark .add-mode-card:hover {
+  background: #374151;
+}
+
+/* No Results */
+.no-results {
+  text-align: center;
+  color: #6b7280;
+  grid-column: 1 / -1;
+}
+
+.dark .no-results {
+  color: #9ca3af;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal {
+  background: white;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  width: 380px;
+}
+
+.dark .modal {
+  background: #1f2937;
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #111827;
+}
+
+.dark .modal-title {
+  color: #f3f4f6;
+}
+
+.modal-input {
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: white;
+  color: #111827;
+}
+
+.dark .modal-input {
+  background: #374151;
+  border-color: #4b5563;
+  color: #f3f4f6;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.cancel-btn {
+  background: #e5e7eb;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.8rem;
+}
+
+.dark .cancel-btn {
+  background: #4b5563;
+  color: #f3f4f6;
+}
+
+.save-btn {
+  background: #16a34a;
+  color: white;
+  border-radius: 0.5rem;
+  padding: 0.3rem 0.8rem;
+}
+
+

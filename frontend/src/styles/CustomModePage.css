@@ -1,0 +1,41 @@
+/* Container fills viewport */
+.cmp-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh; /* full viewport */
+  width: 100%;
+  background: var(--color-bg, #f9fafb);
+}
+
+/* Loading / error messages */
+.cmp-loading, .cmp-error {
+  text-align: center;
+  margin-top: 3rem;
+  font-size: 1.2rem;
+  color: #ef4444;
+}
+
+/* Main content fills remaining space under navbar */
+.cmp-main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Iframe occupies full width and height */
+.cmp-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+}
+
+/* No link message */
+.cmp-no-link {
+  text-align: center;
+  color: var(--color-text-secondary, #6b7280);
+  font-style: italic;
+}

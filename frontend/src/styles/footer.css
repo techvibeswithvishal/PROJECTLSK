@@ -1,0 +1,82 @@
+/* Sticky Footer */
+.app-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh; /* ensures full viewport height */
+}
+
+.main-content {
+  flex: 1; /* takes remaining space */
+  overflow-x: hidden;
+}
+
+/* Footer stays at bottom if content is short */
+.footer {
+  width: 100%;
+  padding: 1.5rem 2rem;
+  background-color: var(--color-card-bg, #ffffff);
+  color: var(--color-text, #111827);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: 0 -4px 12px var(--color-shadow, rgba(0,0,0,0.06));
+  font-size: 0.9rem;
+  transition: background 0.3s ease, color 0.3s ease;
+  margin-top: auto; /* this makes it stick to bottom when content is short */
+}
+
+/* Social links */
+.footer .flex {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.footer a {
+  font-size: 1.5rem;
+  color: var(--color-text, #111827);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.25s ease, color 0.25s ease;
+}
+
+.footer a:hover {
+  transform: translateY(-2px) scale(1.15);
+  color: var(--color-accent, #2563eb);
+}
+
+.footer span.font-semibold {
+  font-weight: 600;
+  color: var(--color-accent, #2563eb);
+}
+
+/* Dark mode */
+body.dark .footer {
+  background-color: var(--color-card-bg, #1f2937);
+  color: var(--color-text, #f3f4f6);
+}
+
+body.dark .footer a {
+  color: var(--color-text, #f3f4f6);
+}
+
+body.dark .footer span.font-semibold {
+  color: var(--color-accent, #3b82f6);
+}
+
+/* Mobile responsive */
+@media (max-width: 480px) {
+  .footer {
+    padding: 1rem;
+    font-size: 0.85rem;
+  }
+  
+  .footer a {
+    font-size: 1.3rem;
+  }
+}
