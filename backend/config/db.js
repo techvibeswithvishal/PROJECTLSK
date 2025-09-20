@@ -1,17 +1,25 @@
 const { Pool } = require("pg");
 require("dotenv").config();
 
-// Use DATABASE_URL if available, otherwise fallback to individual variables
-const connectionConfig = process.env.DATABASE_URL || {
-  host: process.env.DB_HOST,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
-  port: Number(process.env.DB_PORT) || 5432,
-  ssl: process.env.NODE_ENV === "production" ? { rejectUnauthorized: false } : false,
-};
+let pool;
 
-const pool = new Pool(connectionConfig);
+if (process.env.DATABASE_URL) {
+  // Production / Neon
+  pool = new Pool({
+    connectionString: process.env.DATABASE_URL,
+    ssl: { rejectUnauthorized: false },
+  });
+} else {
+  // Local
+  pool = new Pool({
+    host: process.env.DB_HOST,
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    port: Number(process.env.DB_PORT) || 5432,
+    ssl: false,
+  });
+}
 
 // Ensure scheduler_tables exists
 (async () => {
@@ -28,7 +36,6 @@ const pool = new Pool(connectionConfig);
   }
 })();
 
-// Event listeners
 pool.on("connect", () => console.log("✅ Connected to PostgreSQL Database"));
 pool.on("error", (err) => {
   console.error("❌ Unexpected PostgreSQL error", err);
