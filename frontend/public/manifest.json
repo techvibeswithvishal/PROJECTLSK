@@ -1,13 +1,10 @@
 {
-  "name": "ModeX",
-  "short_name": "ModeX",
-  "description": "ModeX - Multi-mode AI desktop & mobile assistant",
+  "name": "SiteStream",
+  "short_name": "SiteStream",
   "start_url": "/",
-  "scope": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#4f46e5",
-  "orientation": "portrait",
+  "theme_color": "#2563EB",
   "icons": [
     {
       "src": "/assets/icons/icon-192.png",

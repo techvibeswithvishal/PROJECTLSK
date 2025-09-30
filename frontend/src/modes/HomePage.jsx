@@ -4,12 +4,23 @@ import { Typewriter } from "react-simple-typewriter";
 import { useAuth } from "../context/AuthContext";
 import "../styles/HomePage.css";
 
+// ✅ Default internal modes for everyone (internal paths)
 const defaultFeatures = [
   { title: "Text ➡️ Text", description: "Type anything you want...", path: "/text-to-text" },
   { title: "Voice 🎙️ ➡️ Voice 🔊", description: "Speak naturally and...", path: "/voice-to-voice" },
   { title: "🧍 Face-Pose Detection", description: "Step in front of the camera...", path: "/pose-detection" },
   { title: "📄 PDF extractor", description: "Upload any PDF and...", path: "/PDF-extractor" },
-  { title: "⏰ Scheduler", description: "Take control of your day...", path: "/scheduler" }
+  { title: "⏰ Scheduler", description: "Take control of your day...", path: "/scheduler" },
+  { title: "🌐 SiteStream", description: "Social life of developers...", path: "/sitestream" }
+];
+
+// ✅ External developer modes (external links, cannot be edited by users)
+const developerFeatures = [
+  {
+    title: "Photo Studio Panel",
+    description: "A live demo of my Photo...",
+    link: "https://photostudiowithownerorcustomerpanel-nine.vercel.app/"
+  }
 ];
 
 export default function HomePage() {
@@ -23,14 +34,13 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [operationLoading, setOperationLoading] = useState(false);
 
-  // ✅ Fetch user and custom modes
+  // Fetch user custom modes
   useEffect(() => {
     if (!user?.uid) return;
 
     const initUserAndModes = async () => {
       setLoading(true);
       try {
-        // Ensure user exists in backend
         await fetch(`http://localhost:5000/api/auth/google`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -42,12 +52,10 @@ export default function HomePage() {
           })
         });
 
-        // Fetch custom modes for this user
         const res = await fetch(`http://localhost:5000/api/users/${user.uid}/modes`);
         if (!res.ok) throw new Error("Failed to fetch modes");
         const data = await res.json();
 
-        // Map modes with proper _id and path
         setCustomModes(
           data.map((mode, i) => ({
             _id: mode._id || `${i}-${Date.now()}`,
@@ -65,7 +73,7 @@ export default function HomePage() {
     initUserAndModes();
   }, [user]);
 
-  // ✅ Save or update mode
+  // Save/update personal mode
   const handleSaveMode = async () => {
     if (!newMode.title.trim() || !newMode.description.trim()) {
       alert("Please fill all fields.");
@@ -120,7 +128,7 @@ export default function HomePage() {
     }
   };
 
-  // ✅ Delete mode
+  // Delete personal mode
   const handleDeleteMode = async (modeId) => {
     if (!window.confirm("Are you sure you want to delete this mode?")) return;
 
@@ -155,11 +163,11 @@ export default function HomePage() {
     setShowModal(true);
   };
 
-  // ✅ Search + Tabs filter
+  // Filter modes based on tab and search
   const filteredModes = (() => {
     let modes = [];
-    if (activeTab === "all") modes = [...defaultFeatures, ...customModes];
-    else if (activeTab === "developer") modes = [...defaultFeatures];
+    if (activeTab === "all") modes = [...defaultFeatures, ...developerFeatures, ...customModes];
+    else if (activeTab === "developer") modes = [...defaultFeatures, ...developerFeatures];
     else if (activeTab === "personal") modes = [...customModes];
 
     return modes.filter(
@@ -171,7 +179,7 @@ export default function HomePage() {
 
   return (
     <main className="homepage-container">
-      {/* Search Bar */}
+      {/* Search */}
       <div className="search-container">
         <input
           type="text"
@@ -182,7 +190,7 @@ export default function HomePage() {
         />
       </div>
 
-      {/* Typewriter Intro */}
+      {/* Typewriter */}
       <div className="typewriter-section">
         <p className="typewriter-text">
           <Typewriter
@@ -229,20 +237,29 @@ export default function HomePage() {
                       <div className="try-now">Try now →</div>
                     </div>
                   </Link>
-                ) : isExternal ? (
-                  <a
-                    href={feature.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mode-card-link"
-                  >
-                    <div className="mode-card">
-                      <h2 className="mode-title">{feature.title}</h2>
-                      <p className="mode-description">{feature.description}</p>
-                      <div className="try-now">Try now →</div>
-                    </div>
-                  </a>
-                ) : (
+
+
+
+
+
+                 ) : isExternal ? (
+    <Link
+        to="/external-mode"
+        state={{ link: feature.link }}
+        className="mode-card-link"
+    >
+        <div className="mode-card">
+          <h2 className="mode-title">{feature.title}</h2>
+          <p className="mode-description">{feature.description}</p>
+          <div className="try-now">Try now →</div>
+        </div>
+    </Link>
+)
+
+
+
+
+                 : (
                   <Link to={feature.path} className="mode-card-link">
                     <div className="mode-card">
                       <h2 className="mode-title">{feature.title}</h2>
@@ -252,7 +269,7 @@ export default function HomePage() {
                   </Link>
                 )}
 
-                {/* Edit/Delete actions */}
+                {/* Edit/Delete for personal modes */}
                 {feature._id && activeTab === "personal" && (
                   <div className="mode-actions">
                     <button onClick={() => openEditModal(feature)} className="edit-btn">
@@ -274,7 +291,7 @@ export default function HomePage() {
           <p className="no-results">No results found 😕</p>
         )}
 
-        {/* + Add Mode */}
+        {/* + Add personal mode */}
         {user && activeTab === "personal" && (
           <div onClick={() => setShowModal(true)} className="add-mode-card">
             +
@@ -282,7 +299,7 @@ export default function HomePage() {
         )}
       </div>
 
-      {/* Modal */}
+      {/* Modal for personal modes */}
       {showModal && (
         <div
           className="modal-overlay"

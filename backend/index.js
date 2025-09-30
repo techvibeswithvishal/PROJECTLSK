@@ -1,12 +1,12 @@
-// ✅ index.js (Enhanced Production-Ready)
+// ✅ index.js (Enhanced Production-Ready with Social Mode & .env CORS)
 
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import morgan from "morgan"; // For request logging
-import compression from "compression"; // For response compression
+import morgan from "morgan";
+import compression from "compression";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -17,11 +17,13 @@ import newmessageRoutes from "./routes/newMessageRoutes.js";
 import emailRoutes from "./routes/emailRoutes.js";
 import schedulerRoutes from "./routes/schedulerRoutes.js";
 import modeRoutes from "./routes/modeRoutes.js";
+import socialRoutes from "./routes/socialRoutes.js"; // ✅ Social media routes
 import errorHandler from "./middleware/errorHandler.js";
+
 import db from "./config/db.js";
 import { connectMongoDB } from "./config/mongo.js";
 
-// ✅ Setup __dirname in ES Modules
+// ✅ Setup __dirname
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -33,7 +35,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 // ✅ Security Middleware
-app.use(helmet()); // Secure HTTP headers
+app.use(helmet());
 
 // ✅ Permissions-Policy header for iframe & features
 app.use((req, res, next) => {
@@ -44,36 +46,36 @@ app.use((req, res, next) => {
   next();
 });
 
-// ✅ Rate Limiting (Prevent brute-force / DDoS)
+// ✅ Rate Limiting
 const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // limit each IP to 100 requests
+  windowMs: 15 * 60 * 1000,
+  max: 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: { success: false, message: "Too many requests, please try again later." },
 });
 app.use(limiter);
 
-// ✅ CORS Setup
+// ✅ CORS Setup with .env FRONTEND_URL
 const allowedOrigins = [
-  "http://localhost:5173",
+  process.env.FRONTEND_URL || "http://localhost:5173",
   "http://localhost:3000",
   "https://projectlsk.vercel.app",
 ];
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) callback(null, true);
-    else callback(new Error("CORS not allowed"));
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    callback(new Error("CORS not allowed"));
   },
   methods: ["GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"],
   credentials: true,
 }));
 
 // ✅ Logging & Compression
-app.use(morgan("dev")); // Logs requests in dev mode
-app.use(compression()); // Compress responses to save bandwidth
+app.use(morgan("dev"));
+app.use(compression());
 
-// ✅ Parse JSON & URL-encoded request bodies
+// ✅ Parse JSON & URL-encoded bodies
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));
 
@@ -88,7 +90,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   }
 
   try {
-    await db.query("SELECT 1"); // Test PostgreSQL connection
+    await db.query("SELECT 1"); // Test PostgreSQL
     console.log("✅ PostgreSQL Connected");
   } catch (error) {
     console.error("❌ PostgreSQL Connection Failed:", error.message);
@@ -96,7 +98,7 @@ app.use(express.urlencoded({ extended: true, limit: "10mb" }));
   }
 })();
 
-// ✅ Serve Static Files (Optional for frontend build)
+// ✅ Serve Static Files
 app.use(express.static(path.join(__dirname, "public")));
 
 // ✅ API Routes
@@ -106,7 +108,10 @@ app.use("/api/messages", messageRoutes);
 app.use("/api/newmessages", newmessageRoutes);
 app.use("/api/email", emailRoutes);
 app.use("/api/scheduler", schedulerRoutes);
-app.use("/api/modes", modeRoutes); // ✅ Modes route
+app.use("/api/modes", modeRoutes);
+
+// ✅ Social Media Routes
+app.use("/api/social", socialRoutes);
 
 // ✅ Serve Static JSON Example
 app.get("/api/newexample", (req, res) => {
@@ -115,7 +120,7 @@ app.get("/api/newexample", (req, res) => {
 
 // ✅ Root Route
 app.get("/", (req, res) => {
-  res.send("🚀 Backend running: Text-to-Text, Voice-to-Voice & Scheduler API");
+  res.send("🚀 Backend running: Text-to-Text, Voice-to-Voice & Social Mode API");
 });
 
 // ✅ 404 Handler

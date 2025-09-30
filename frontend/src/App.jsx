@@ -1,5 +1,5 @@
 import React from "react";
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 
 // Layout Components
 import Navbar from "./components/Navbar";
@@ -8,18 +8,29 @@ import Footer from "./components/Footer";
 
 // Pages (Modes)
 import HomePage from "./modes/HomePage";
+import ExternalMode from "./modes/ExternalMode";
 import NotFound from "./modes/NotFound";
 import VoiceToVoiceMode from "./modes/VoiceToVoiceMode";
 import TextToTextMode from "./modes/TextToTextMode";
 import FacePoseDetectionMode from "./modes/FacePoseDetectionMode";
 import PdfLoadMode from "./modes/PdfLoadMode";
 import SchedulerMode from "./modes/SchedulerMode";
+import SiteStreamMode from "./modes/SiteStreamMode"; // ✅ NEW IMPORT
 
 // Profile & Custom Modes
 import Profile from "./pages/Profile";
 import CustomModePage from "./modes/CustomModePage";
 
 function App() {
+  const location = useLocation();
+
+  // Paths where we DON'T want the Footer
+  const noFooterPaths = ["/external-mode", "/custom-mode/:modeId"];
+
+  const hideFooter = noFooterPaths.some((path) =>
+    location.pathname.startsWith(path.split(":")[0])
+  );
+
   return (
     <Routes>
       {/* Full-screen Custom Mode */}
@@ -44,6 +55,8 @@ function App() {
                   <Route path="/pose-detection" element={<FacePoseDetectionMode />} />
                   <Route path="/PDF-extractor" element={<PdfLoadMode />} />
                   <Route path="/scheduler" element={<SchedulerMode />} />
+                  <Route path="/sitestream" element={<SiteStreamMode />} /> {/* ✅ NEW ROUTE */}
+                  <Route path="/external-mode" element={<ExternalMode />} />
 
                   {/* Profile */}
                   <Route path="/profile" element={<Profile />} />
@@ -54,7 +67,7 @@ function App() {
               </div>
             </div>
 
-            <Footer />
+            {!hideFooter && <Footer />}
           </div>
         }
       />

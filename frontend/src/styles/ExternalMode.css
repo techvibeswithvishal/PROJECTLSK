@@ -1,0 +1,45 @@
+/* ExternalMode.css */
+
+.external-mode-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100vh;
+  padding: 1rem;
+  background: var(--color-bg, #f9fafb);
+  box-sizing: border-box;
+}
+
+/* Dark Mode */
+.dark .external-mode-container {
+  background: #111827;
+}
+
+/* Full-height iframe using flex-grow */
+.external-mode-container iframe {
+  width: 100%;
+  flex-grow: 1; /* Take all remaining space */
+  border: none;
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-height: 60vh; /* fallback height for very small screens */
+}
+
+.external-mode-container iframe:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Message when no link is provided */
+.external-mode-container p {
+  text-align: center;
+  font-size: 1rem;
+  color: var(--color-text-secondary, #6b7280);
+  margin-top: 2rem;
+}
+
+.dark .external-mode-container p {
+  color: #d1d5db;
+}
