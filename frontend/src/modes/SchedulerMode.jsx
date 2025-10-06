@@ -8,7 +8,7 @@ import SuggestionsPanel from "../components/SchedulerMode/SuggestionsPanel";
 import LifeInWeeks from "../components/SchedulerMode/LifeInWeeks";
 import Diary from "../components/SchedulerMode/Diary";
 import SchedulerCalendar from "../components/SchedulerMode/SchedulerCalendar";
-import Scheduler from "../components/SchedulerMode/Scheduler"; // moved down
+import Scheduler from "../components/SchedulerMode/Scheduler"; 
 
 const SchedulerMode = () => {
   const tasks = [];

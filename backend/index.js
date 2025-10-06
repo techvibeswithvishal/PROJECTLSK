@@ -60,7 +60,7 @@ app.use(limiter);
 const allowedOrigins = [
   process.env.FRONTEND_URL || "http://localhost:5173",
   "http://localhost:3000",
-  "https://projectlsk.vercel.app",
+  "https://modex01.vercel.app",
 ];
 app.use(cors({
   origin: (origin, callback) => {
