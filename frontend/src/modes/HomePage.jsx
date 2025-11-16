@@ -1,7 +1,9 @@
+// src/pages/HomePage.jsx
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Typewriter } from "react-simple-typewriter";
 import { useAuth } from "../context/AuthContext";
+import { apiFetch } from "../utils/api"; // ✅ Import utility
 import "../styles/HomePage.css";
 
 // ✅ Default internal modes for everyone (internal paths)
@@ -14,7 +16,7 @@ const defaultFeatures = [
   { title: "🌐 SiteStream", description: "Social life of developers...", path: "/sitestream" }
 ];
 
-// ✅ External developer modes (external links, cannot be edited by users)
+// ✅ External developer modes (external links)
 const developerFeatures = [
   {
     title: "Photo Studio Panel",
@@ -41,7 +43,8 @@ export default function HomePage() {
     const initUserAndModes = async () => {
       setLoading(true);
       try {
-        await fetch(`http://localhost:5000/api/auth/google`, {
+        // ✅ Register or ensure user exists
+        await apiFetch("/api/auth/google", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -52,16 +55,16 @@ export default function HomePage() {
           })
         });
 
-        const res = await fetch(`http://localhost:5000/api/users/${user.uid}/modes`);
-        if (!res.ok) throw new Error("Failed to fetch modes");
-        const data = await res.json();
-
+        // ✅ Fetch user's personal modes
+        const data = await apiFetch(`/api/users/${user.uid}/modes`);
         setCustomModes(
-          data.map((mode, i) => ({
-            _id: mode._id || `${i}-${Date.now()}`,
-            path: `/custom-mode/${mode._id || `${i}-${Date.now()}`}`,
-            ...mode
-          }))
+          Array.isArray(data)
+            ? data.map((mode, i) => ({
+                _id: mode._id || `${i}-${Date.now()}`,
+                path: `/custom-mode/${mode._id || `${i}-${Date.now()}`}`,
+                ...mode
+              }))
+            : []
         );
       } catch (err) {
         console.error("Error initializing user or fetching modes:", err);
@@ -92,7 +95,7 @@ export default function HomePage() {
 
     setOperationLoading(true);
     try {
-      let url = `http://localhost:5000/api/users/${user.uid}/modes`;
+      let url = `/api/users/${user.uid}/modes`;
       let method = "POST";
 
       if (editingMode) {
@@ -100,14 +103,11 @@ export default function HomePage() {
         method = "PUT";
       }
 
-      const res = await fetch(url, {
+      const updatedModes = await apiFetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...newMode, link: normalizedLink })
       });
-
-      if (!res.ok) throw new Error("Failed to save mode");
-      const updatedModes = await res.json();
 
       setCustomModes(
         updatedModes.map((mode, i) => ({
@@ -134,13 +134,7 @@ export default function HomePage() {
 
     setOperationLoading(true);
     try {
-      const res = await fetch(
-        `http://localhost:5000/api/users/${user.uid}/modes/${modeId}`,
-        { method: "DELETE" }
-      );
-
-      if (!res.ok) throw new Error("Failed to delete mode");
-      const result = await res.json();
+      const result = await apiFetch(`/api/users/${user.uid}/modes/${modeId}`, { method: "DELETE" });
 
       setCustomModes(
         result.customModes.map((mode, i) => ({
@@ -194,9 +188,7 @@ export default function HomePage() {
       <div className="typewriter-section">
         <p className="typewriter-text">
           <Typewriter
-            words={[
-              "Hello! I’m LSK, ready to assist you with these modes. Click and let’s tackle it as a team!"
-            ]}
+            words={["Hello! I’m LSK, ready to assist you with these modes. Click and let’s tackle it as a team!"]}
             loop={1}
             cursor
             cursorStyle="|"
@@ -237,29 +229,19 @@ export default function HomePage() {
                       <div className="try-now">Try now →</div>
                     </div>
                   </Link>
-
-
-
-
-
-                 ) : isExternal ? (
-    <Link
-        to="/external-mode"
-        state={{ link: feature.link }}
-        className="mode-card-link"
-    >
-        <div className="mode-card">
-          <h2 className="mode-title">{feature.title}</h2>
-          <p className="mode-description">{feature.description}</p>
-          <div className="try-now">Try now →</div>
-        </div>
-    </Link>
-)
-
-
-
-
-                 : (
+                ) : isExternal ? (
+                  <Link
+                    to="/external-mode"
+                    state={{ link: feature.link }}
+                    className="mode-card-link"
+                  >
+                    <div className="mode-card">
+                      <h2 className="mode-title">{feature.title}</h2>
+                      <p className="mode-description">{feature.description}</p>
+                      <div className="try-now">Try now →</div>
+                    </div>
+                  </Link>
+                ) : (
                   <Link to={feature.path} className="mode-card-link">
                     <div className="mode-card">
                       <h2 className="mode-title">{feature.title}</h2>
