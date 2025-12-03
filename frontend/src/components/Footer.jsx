@@ -5,10 +5,14 @@ import "../styles/footer.css";
 const Footer = () => {
   return (
     <footer className="footer">
-      <p>
-        © {new Date().getFullYear()} All rights reserved by{" "}
-        <span className="font-semibold">Vishal Singh (@techvibeswithvishal)</span>
-      </p>
+     <p>
+  © {new Date().getFullYear()} All rights reserved by{" "}
+  <span className="font-semibold">Vishal Singh (@techvibeswithvishal)</span>,{" "}
+  <span className="font-semibold">Aditya Raj Singh</span>,{" "}
+  <span className="font-semibold">Rudra Pratap Singh</span>
+</p>
+
+    
 
       <div className="flex gap-5 text-xl">
         <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
