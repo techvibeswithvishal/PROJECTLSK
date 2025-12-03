@@ -8,21 +8,24 @@ import "../styles/HomePage.css";
 
 // ✅ Default internal modes for everyone (internal paths)
 const defaultFeatures = [
-  { title: "Text ➡️ Text", description: "Type anything you want...", path: "/text-to-text" },
-  { title: "Voice 🎙️ ➡️ Voice 🔊", description: "Speak naturally and...", path: "/voice-to-voice" },
-  { title: "🧍 Face-Pose Detection", description: "Step in front of the camera...", path: "/pose-detection" },
-  { title: "📄 PDF extractor", description: "Upload any PDF and...", path: "/PDF-extractor" },
-  { title: "⏰ Scheduler", description: "Take control of your day...", path: "/scheduler" },
-  { title: "🌐 SiteStream", description: "Social life of developers...", path: "/sitestream" }
+  { title: "🌐 Project Stream", description: "In this mode, you can publish your deployed project links for everyone to view, test, and review. If a user wants to buy your project, you can connect with them and finalize the purchase.", path: "/sitestream" },
+  { title: "Text ➡️ Text", description: "In this mode, LSK acts like a friendly companion who knows your platform and chats with you casually. It’s not a universal chat mode, but you can enjoy fun conversations here.", path: "/text-to-text" },
+  { title: "Voice 🎙️ ➡️ Voice 🔊", description: "In this mode, LSK acts like a friendly companion who knows your platform and chats with you casually. It’s not a universal voice chat mode, but you can enjoy fun conversations here.", path: "/voice-to-voice" },
+  { title: "🧍 Face-Pose Detection", description:" In this mode, LSK detects your face, analyzes your emotions, and estimates your age also get intractive ui.", path: "/pose-detection" },
+  { title: "📄 PDF extractor", description: "In this mode, you can extract PDF text, listen to it using text-to-speech, and download the extracted content.", path: "/PDF-extractor" },
+  { title: "⏰ Scheduler", description: "In this mode, you can schedule your day in a tabular form and access multiple productivity features.", path: "/scheduler" }
+  
 ];
 
 // ✅ External developer modes (external links)
 const developerFeatures = [
-  {
-    title: "Photo Studio Panel",
-    description: "A live demo of my Photo...",
-    link: "https://photostudiowithownerorcustomerpanel-nine.vercel.app/"
+ 
+   {
+    title: "💬 Chatroom",
+    description: "Anonymous chat with your unknown name if you back it is delete",
+    link: "https://chatroom-3sd4.onrender.com/"
   }
+
 ];
 
 export default function HomePage() {
