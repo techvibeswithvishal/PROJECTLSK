@@ -62,7 +62,7 @@ export default function SiteStreamMode() {
 
         {/* Header */}
         <div className="sitestream-header">
-          <h1 className="sitestream-title">🌐 SiteStream</h1>
+          <h1 className="sitestream-title">🌐 ProjectStream</h1>
           {user && (
             <div className="sitestream-user">
               <img src={user.photoURL || "/default-avatar.png"} alt="Avatar" />
