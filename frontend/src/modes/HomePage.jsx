@@ -8,7 +8,7 @@ import "../styles/HomePage.css";
 
 // ✅ Default internal modes for everyone (internal paths)
 const defaultFeatures = [
-  { title: "🌐 Project Stream", description: "In this mode, you can publish your deployed project links for everyone to view, test, and review. If a user wants to buy your project, you can connect with them and finalize the purchase.", path: "/sitestream" },
+  { title: "🌐 Project Stream 🔥", description: "In this mode, you can publish your deployed project links for everyone to view, test, and review. If a user wants to buy your project, you can connect with them and finalize the purchase.", path: "/sitestream" },
   { title: "Text ➡️ Text", description: "In this mode, LSK acts like a friendly companion who knows your platform and chats with you casually. It’s not a universal chat mode, but you can enjoy fun conversations here.", path: "/text-to-text" },
   { title: "Voice 🎙️ ➡️ Voice 🔊", description: "In this mode, LSK acts like a friendly companion who knows your platform and chats with you casually. It’s not a universal voice chat mode, but you can enjoy fun conversations here.", path: "/voice-to-voice" },
   { title: "🧍 Face-Pose Detection", description:" In this mode, LSK detects your face, analyzes your emotions, and estimates your age also get intractive ui.", path: "/pose-detection" },
@@ -21,7 +21,7 @@ const defaultFeatures = [
 const developerFeatures = [
  
    {
-    title: "💬 Chatroom",
+    title: "💬 Chatroom  🔥",
     description: "In this mode, you can enter with your name or stay anonymous. Your chat timeline starts when you join, and you can talk with real people from that moment onward. Once you close the chatroom, everything resets for a fresh start.",
     link: "https://chatroom-3sd4.onrender.com/"
   }
