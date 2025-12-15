@@ -1,0 +1,116 @@
+/* ===============================
+   THEME VARIABLES
+================================ */
+
+:root {
+  --bg-color: #ffffff;
+  --section-bg: #f9f9f9;
+  --card-bg: #ffffff;
+  --text-color: #222222;
+  --heading-color: #111111;
+  --border-color: #e0e0e0;
+}
+
+/* Dark mode */
+.dark {
+  --bg-color: #0f172a;
+  --section-bg: #111827;
+  --card-bg: #1f2933;
+  --text-color: #e5e7eb;
+  --heading-color: #f9fafb;
+  --border-color: #374151;
+}
+
+/* ===============================
+   MAIN CONTAINER
+================================ */
+
+.guide-container {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  padding: 2rem;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ===============================
+   SECTIONS
+================================ */
+
+.guide-section {
+  background-color: var(--section-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.guide-section h1,
+.guide-section h2,
+.guide-section h3 {
+  color: var(--heading-color);
+  margin-bottom: 0.8rem;
+}
+
+.guide-section p {
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+/* ===============================
+   LIST
+================================ */
+
+.guide-list {
+  padding-left: 1.2rem;
+}
+
+.guide-list li {
+  margin-bottom: 0.5rem;
+}
+
+/* ===============================
+   GUIDE CARDS
+================================ */
+
+.guide-card {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.guide-card h3 {
+  color: var(--heading-color);
+  margin-bottom: 0.4rem;
+}
+
+.guide-card p {
+  color: var(--text-color);
+}
+
+/* ===============================
+   IMAGES (IMPORTANT FOR DARK MODE)
+================================ */
+
+.guide-section img {
+  width: 100%;
+  max-width: 500px;
+  display: block;
+  margin: 1rem auto;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background-color: var(--card-bg);
+}
+
+/* ===============================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 768px) {
+  .guide-container {
+    padding: 1rem;
+  }
+}

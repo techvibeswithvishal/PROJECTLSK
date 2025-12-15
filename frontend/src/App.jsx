@@ -6,16 +6,18 @@ import Navbar from "./components/Navbar";
 import LeftNavbar from "./components/LeftNavbar";
 import Footer from "./components/Footer";
 
-// Pages (Modes)
+// Pages
 import HomePage from "./modes/HomePage";
 import ExternalMode from "./modes/ExternalMode";
 import NotFound from "./modes/NotFound";
+import Guide from "./pages/Guide";   // ✅ ONLY ONE GUIDE IMPORT
+
 import VoiceToVoiceMode from "./modes/VoiceToVoiceMode";
 import TextToTextMode from "./modes/TextToTextMode";
 import FacePoseDetectionMode from "./modes/FacePoseDetectionMode";
 import PdfLoadMode from "./modes/PdfLoadMode";
 import SchedulerMode from "./modes/SchedulerMode";
-import SiteStreamMode from "./modes/SiteStreamMode"; // ✅ NEW IMPORT
+import SiteStreamMode from "./modes/SiteStreamMode";
 
 // Profile & Custom Modes
 import Profile from "./pages/Profile";
@@ -24,11 +26,10 @@ import CustomModePage from "./modes/CustomModePage";
 function App() {
   const location = useLocation();
 
-  // Paths where we DON'T want the Footer
-  const noFooterPaths = ["/external-mode", "/custom-mode/:modeId"];
+  const noFooterPaths = ["/external-mode", "/custom-mode"];
 
   const hideFooter = noFooterPaths.some((path) =>
-    location.pathname.startsWith(path.split(":")[0])
+    location.pathname.startsWith(path)
   );
 
   return (
@@ -36,7 +37,7 @@ function App() {
       {/* Full-screen Custom Mode */}
       <Route path="/custom-mode/:modeId" element={<CustomModePage />} />
 
-      {/* Default Layout Wrapper */}
+      {/* Default Layout */}
       <Route
         path="/*"
         element={
@@ -48,20 +49,16 @@ function App() {
 
               <div className="page-content flex-1">
                 <Routes>
-                  {/* Home and built-in modes */}
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/guide" element={<Guide />} />   {/* ✅ FIXED */}
                   <Route path="/voice-to-voice" element={<VoiceToVoiceMode />} />
                   <Route path="/text-to-text" element={<TextToTextMode />} />
                   <Route path="/pose-detection" element={<FacePoseDetectionMode />} />
                   <Route path="/PDF-extractor" element={<PdfLoadMode />} />
                   <Route path="/scheduler" element={<SchedulerMode />} />
-                  <Route path="/sitestream" element={<SiteStreamMode />} /> {/* ✅ NEW ROUTE */}
+                  <Route path="/sitestream" element={<SiteStreamMode />} />
                   <Route path="/external-mode" element={<ExternalMode />} />
-
-                  {/* Profile */}
                   <Route path="/profile" element={<Profile />} />
-
-                  {/* 404 */}
                   <Route path="*" element={<NotFound />} />
                 </Routes>
               </div>

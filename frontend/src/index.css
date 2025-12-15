@@ -1,3 +1,14 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+
 :root {
   /* === Light Theme Variables (Default) === */
   --color-bg: #f9fafb;
@@ -36,8 +47,9 @@ html, body, #root {
   transition: background 0.3s ease, color 0.3s ease;
 }
 
-
-
+html {
+  scrollbar-gutter: auto;
+}
 
 
 
@@ -56,7 +68,10 @@ html, body, #root {
   min-height: 100vh;
   background: var(--color-bg);
   padding: 1rem;
+  max-width: 100%;
+  overflow-x: hidden;
 }
+
 
 /* === Search Bar === */
 .search-container {

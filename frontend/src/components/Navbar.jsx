@@ -11,25 +11,34 @@ const Navbar = () => {
   return (
     <nav className={`navbar ${theme}`}>
       <div className="navbar-container">
+        
         {/* Left Section - Logo + Links */}
         <div className="navbar-left">
           <Link to="/" className="navbar-logo">
             ModeX
           </Link>
+
           <Link to="/" className="navbar-link">
             Home
           </Link>
+
           {user && (
-            <Link to="/profile" className="navbar-link">
-              Profile
-            </Link>
+            <>
+              <Link to="/profile" className="navbar-link">
+                Profile
+              </Link>
+
+              {/* ✅ GUIDE ADDED HERE */}
+              <Link to="/guide" className="navbar-link">
+                Guide
+              </Link>
+            </>
           )}
         </div>
 
-       
-
         {/* Right Section - Theme + Profile/Sign In */}
         <div className="navbar-right">
+          
           {/* Theme Toggle */}
           <button onClick={toggleTheme} className="theme-toggle">
             {theme === "light" ? "🌙" : "🔆"}
