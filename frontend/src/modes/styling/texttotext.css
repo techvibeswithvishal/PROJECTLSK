@@ -1,0 +1,266 @@
+:root{
+
+  --bg-main:#f3f4f6;
+  --bg-chat:#ffffff;
+
+  --text-main:#111827;
+
+  --border-color:#d1d5db;
+
+  --user-msg:#3b82f6;
+  --ai-msg:#e5e7eb;
+
+  --input-bg:#ffffff;
+
+  --button:#3b82f6;
+  --button-hover:#2563eb;
+
+}
+
+.dark{
+
+  --bg-main:#0f172a;
+  --bg-chat:#1e293b;
+
+  --text-main:#f1f5f9;
+
+  --border-color:#334155;
+
+  --user-msg:#2563eb;
+  --ai-msg:#334155;
+
+  --input-bg:#1e293b;
+
+  --button:#2563eb;
+  --button-hover:#1d4ed8;
+
+}
+
+/* container */
+
+.tt-container{
+
+  min-height:100vh;
+  padding:20px;
+
+  background:var(--bg-main);
+  color:var(--text-main);
+
+}
+
+/* title */
+
+.tt-title{
+
+  text-align:center;
+  font-size:26px;
+  font-weight:700;
+
+  margin-bottom:20px;
+
+}
+
+/* chat box */
+
+.tt-chat-box{
+
+  max-width:800px;
+  margin:auto;
+
+  background:var(--bg-chat);
+
+  border-radius:12px;
+  padding:20px;
+
+  height:70vh;
+
+  overflow-y:auto;
+
+  border:1px solid var(--border-color);
+
+}
+
+/* messages */
+
+.tt-message-row{
+
+  display:flex;
+  margin-bottom:10px;
+
+}
+
+.tt-message-row.user{
+
+  justify-content:flex-end;
+
+}
+
+.tt-message-row.ai{
+
+  justify-content:flex-start;
+
+}
+
+.tt-message{
+
+  padding:10px 15px;
+  border-radius:14px;
+
+  max-width:70%;
+
+}
+
+.tt-message.user{
+
+  background:var(--user-msg);
+  color:white;
+
+}
+
+.tt-message.ai{
+
+  background:var(--ai-msg);
+  color:var(--text-main);
+
+}
+
+/* input area */
+
+.tt-input-area{
+
+  max-width:800px;
+  margin:15px auto;
+
+  display:flex;
+  gap:10px;
+  align-items:center;
+
+}
+
+/* input */
+
+.tt-input{
+
+  flex:1;
+
+  padding:10px;
+
+  border-radius:8px;
+
+  border:1px solid var(--border-color);
+
+  background:var(--input-bg);
+
+  color:var(--text-main);
+
+}
+
+/* send button */
+
+.tt-send-btn{
+
+  background:var(--button);
+
+  color:white;
+
+  border:none;
+
+  padding:10px 15px;
+
+  border-radius:8px;
+
+  cursor:pointer;
+
+}
+
+.tt-send-btn:hover{
+
+  background:var(--button-hover);
+
+}
+
+/* voice buttons */
+
+.tt-voice-buttons{
+
+  display:flex;
+  gap:5px;
+
+}
+
+.voice-btn{
+
+  padding:8px 12px;
+
+  border:none;
+
+  border-radius:6px;
+
+  background:#9ca3af;
+
+  color:white;
+
+  cursor:pointer;
+
+}
+
+.voice-btn.active{
+
+  background:var(--text-main);
+
+}
+
+/* Mobile devices */
+
+@media (max-width:768px){
+
+.tt-container{
+  padding:10px;
+}
+
+.tt-chat-box{
+  height:65vh;
+  padding:15px;
+}
+
+.tt-title{
+  font-size:20px;
+}
+
+.tt-input-area{
+  flex-wrap:wrap;
+  gap:6px;
+}
+
+.tt-input{
+  font-size:14px;
+}
+
+.tt-send-btn{
+  padding:8px 12px;
+}
+
+.voice-btn{
+  padding:6px 10px;
+}
+
+}
+
+/* Very small phones */
+
+@media (max-width:480px){
+
+.tt-chat-box{
+  height:60vh;
+}
+
+.tt-message{
+  max-width:85%;
+  font-size:14px;
+}
+
+.tt-title{
+  font-size:18px;
+}
+
+}

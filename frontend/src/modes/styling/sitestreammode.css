@@ -1,0 +1,353 @@
+/* ===============================
+   Theme Variables
+================================ */
+
+:root {
+
+--bg-main:#f3f4f6;
+--bg-card:#ffffff;
+
+--text-main:#111827;
+--text-muted:#6b7280;
+
+--border:#e5e7eb;
+
+--primary:#2563eb;
+--danger:#dc2626;
+
+--shadow:0 4px 14px rgba(0,0,0,0.08);
+
+}
+
+.dark {
+
+--bg-main:#0f172a;
+--bg-card:#1e293b;
+
+--text-main:#f1f5f9;
+--text-muted:#94a3b8;
+
+--border:#334155;
+
+--shadow:0 6px 18px rgba(0,0,0,0.45);
+
+}
+
+
+/* ===============================
+   Page Container
+================================ */
+
+.stream-container{
+
+min-height:100vh;
+
+background:var(--bg-main);
+
+padding:40px 20px;
+
+display:flex;
+
+justify-content:center;
+
+}
+
+
+/* ===============================
+   Wrapper
+================================ */
+
+.stream-wrapper{
+
+width:100%;
+
+max-width:760px;
+
+}
+
+
+/* ===============================
+   Header
+================================ */
+
+.stream-header{
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+margin-bottom:30px;
+
+}
+
+.stream-title{
+
+font-size:32px;
+
+font-weight:700;
+
+letter-spacing:0.5px;
+
+}
+
+/* ===============================
+   User Card
+================================ */
+
+.stream-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 6px 12px;
+
+  background: transparent;   /* no background */
+  border: none;              /* no divider */
+  box-shadow: none;          /* no shadow */
+}
+
+
+/* Avatar Image */
+
+.stream-user img {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+/* Text container */
+
+.stream-user div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Remove default paragraph spacing */
+
+.user-name,
+.user-email {
+  margin: 0;
+}
+
+/* Name */
+
+.user-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-main);
+}
+
+/* Email */
+
+.user-email {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+
+/* ===============================
+   Post Form
+================================ */
+
+.stream-post-form{
+
+background:var(--bg-card);
+
+border:1px solid var(--border);
+
+border-radius:14px;
+
+padding:18px;
+
+margin-bottom:20px;
+
+box-shadow:var(--shadow);
+
+}
+
+
+/* ===============================
+   Login Message
+================================ */
+
+.stream-login{
+
+text-align:center;
+
+color:var(--text-muted);
+
+font-size:15px;
+
+}
+
+
+/* ===============================
+   Tabs
+================================ */
+
+.stream-tabs{
+
+display:flex;
+
+gap:10px;
+
+margin-bottom:20px;
+
+flex-wrap:wrap;
+
+}
+
+.stream-tab{
+
+padding:8px 16px;
+
+border-radius:8px;
+
+border:1px solid var(--border);
+
+background:var(--bg-card);
+
+cursor:pointer;
+
+font-size:14px;
+
+transition:all 0.2s;
+
+}
+
+.stream-tab:hover{
+
+background:var(--primary);
+
+color:white;
+
+}
+
+.stream-tab.active{
+
+background:var(--primary);
+
+color:white;
+
+border:none;
+
+}
+
+
+/* ===============================
+   Feed
+================================ */
+
+.stream-feed{
+
+display:flex;
+
+flex-direction:column;
+
+gap:18px;
+
+}
+
+
+/* ===============================
+   Loading
+================================ */
+
+.stream-loading{
+
+display:flex;
+
+align-items:center;
+
+gap:10px;
+
+justify-content:center;
+
+margin-top:40px;
+
+font-size:16px;
+
+color:var(--text-muted);
+
+}
+
+.loader-icon{
+
+animation:spin 1s linear infinite;
+
+}
+
+@keyframes spin{
+
+0%{transform:rotate(0deg);}
+100%{transform:rotate(360deg);}
+
+}
+
+
+/* ===============================
+   Error Message
+================================ */
+
+.stream-error{
+
+text-align:center;
+
+color:var(--danger);
+
+font-weight:600;
+
+margin-top:20px;
+
+}
+
+
+/* ===============================
+   Empty Feed
+================================ */
+
+.stream-empty{
+
+text-align:center;
+
+margin-top:40px;
+
+font-size:16px;
+
+color:var(--text-muted);
+
+}
+
+
+/* ===============================
+   Responsive
+================================ */
+
+@media (max-width:768px){
+
+.stream-header{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+gap:15px;
+
+}
+
+.stream-user{
+
+width:100%;
+
+}
+
+.stream-title{
+
+font-size:26px;
+
+}
+
+}

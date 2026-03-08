@@ -1,0 +1,117 @@
+:root{
+
+--bg-main:#f3f4f6;
+--bg-card:#ffffff;
+
+--text-main:#111827;
+
+--border:#d1d5db;
+
+--shadow:0 4px 12px rgba(0,0,0,0.08);
+
+}
+
+.dark{
+
+--bg-main:#0f172a;
+--bg-card:#1e293b;
+
+--text-main:#f1f5f9;
+
+--border:#334155;
+
+--shadow:0 4px 12px rgba(0,0,0,0.4);
+
+}
+
+
+/* container */
+
+.scheduler-container{
+
+padding:25px;
+
+background:var(--bg-main);
+
+display:flex;
+
+flex-direction:column;
+
+gap:25px;
+
+}
+
+
+/* card */
+
+.scheduler-card{
+
+background:var(--bg-card);
+
+border:1px solid var(--border);
+
+border-radius:12px;
+
+padding:18px;
+
+box-shadow:var(--shadow);
+
+transition:transform 0.25s ease;
+
+}
+
+
+/* hover animation */
+
+.scheduler-card:hover{
+
+transform:scale(1.03);
+
+}
+
+
+/* row layout */
+
+.scheduler-row{
+
+display:flex;
+
+gap:20px;
+
+flex-wrap:wrap;
+
+}
+
+
+/* divider */
+
+.scheduler-divider{
+
+border:none;
+
+height:1px;
+
+background:var(--border);
+
+margin:10px 0;
+
+}
+
+
+/* responsive */
+
+@media (max-width:768px){
+
+.scheduler-container{
+
+padding:15px;
+
+}
+
+.scheduler-card{
+
+padding:14px;
+
+}
+
+}
