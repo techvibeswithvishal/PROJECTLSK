@@ -20,7 +20,7 @@ export default function SiteStreamMode() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [tab, setTab] = useState("all");
-
+  const [message, setMessage] = useState("");
 
   /* ================= Fetch Posts ================= */
 
@@ -53,24 +53,21 @@ export default function SiteStreamMode() {
       setLoading(false);
 
     }
-  };
 
+  };
 
   useEffect(() => {
     fetchPosts();
   }, []);
 
-
   /* ================= Post Created ================= */
 
-  const handlePostCreated = (newPost) => {
+  const handlePostCreated = () => {
 
-    if (newPost && newPost._id) {
-      setPosts(prev => [newPost, ...prev]);
-    }
+    // Do NOT insert post immediately because it is pending approval
+    setMessage("✅ Your project was submitted and is waiting for admin approval.");
 
   };
-
 
   /* ================= Delete Post ================= */
 
@@ -98,7 +95,6 @@ export default function SiteStreamMode() {
 
   };
 
-
   /* ================= Filter Posts ================= */
 
   const visiblePosts = posts.filter(post => {
@@ -107,14 +103,13 @@ export default function SiteStreamMode() {
       return post?.user?.email === user.email;
     }
 
-    if (tab === "favorite" && user) {
+    if (tab === "favorite") {
       return post?.isFavorite === true;
     }
 
     return true;
 
   });
-
 
   /* ================= UI ================= */
 
@@ -164,11 +159,17 @@ export default function SiteStreamMode() {
 
           {user ? (
 
-            <SitePostForm
-              onPostCreated={handlePostCreated}
-              backendUrl={BACKEND_URL}
-              user={user}
-            />
+            <>
+              <SitePostForm
+                onPostCreated={handlePostCreated}
+                backendUrl={BACKEND_URL}
+                user={user}
+              />
+
+              {message && (
+                <p className="stream-info">{message}</p>
+              )}
+            </>
 
           ) : (
 
