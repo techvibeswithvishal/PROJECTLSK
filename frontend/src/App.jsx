@@ -10,7 +10,7 @@ import Footer from "./components/Footer";
 import HomePage from "./modes/HomePage";
 import ExternalMode from "./modes/ExternalMode";
 import NotFound from "./modes/NotFound";
-import Guide from "./pages/Guide";   // ✅ ONLY ONE GUIDE IMPORT
+import Guide from "./pages/Guide";   
 
 import VoiceToVoiceMode from "./modes/VoiceToVoiceMode";
 import TextToTextMode from "./modes/TextToTextMode";
