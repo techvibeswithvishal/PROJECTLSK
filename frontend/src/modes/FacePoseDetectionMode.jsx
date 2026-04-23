@@ -2,311 +2,412 @@ import React, { useEffect, useRef, useState } from "react";
 import * as faceapi from "face-api.js";
 import "./styling/faceposedetection.css";
 
-const MODEL_URL = import.meta.env.BASE_URL + "models";
+const MODEL_URL =
+  import.meta.env.BASE_URL + "models";
 
 export default function FacePoseDetectionMode() {
-
   const videoRef = useRef(null);
 
-  const [initialized, setInitialized] = useState(false);
+  const [initialized, setInitialized] =
+    useState(false);
+  const [loading, setLoading] =
+    useState(true);
 
   const [username, setUsername] = useState(
     localStorage.getItem("username") || ""
   );
 
-  const [expression, setExpression] = useState(
-    localStorage.getItem("lastExpression") || ""
-  );
+  const [inputName, setInputName] =
+    useState("");
+  const [editingName, setEditingName] =
+    useState(false);
 
-  const [expressionConfidence, setExpressionConfidence] = useState(null);
+  const [welcomeMessage, setWelcomeMessage] =
+    useState("");
 
-  const [ageGender, setAgeGender] = useState({
-    age:null,
-    gender:null
-  });
+  const [expression, setExpression] =
+    useState(
+      localStorage.getItem(
+        "lastExpression"
+      ) || ""
+    );
 
-  const [welcomeMessage, setWelcomeMessage] = useState("");
+  const [
+    expressionConfidence,
+    setExpressionConfidence
+  ] = useState(null);
 
-  const [inputName, setInputName] = useState("");
+  const [ageGender, setAgeGender] =
+    useState({
+      age: null,
+      gender: null
+    });
 
-  const [editingName, setEditingName] = useState(false);
+  const [faceDetected, setFaceDetected] =
+    useState(false);
 
-
-  /* ================= Models ================= */
-
-  useEffect(()=>{
-
-    async function loadModels(){
-
-      try{
-
+  /* ---------------- MODELS ---------------- */
+  useEffect(() => {
+    const loadModels = async () => {
+      try {
         await Promise.all([
-
-          faceapi.nets.tinyFaceDetector.loadFromUri(`${MODEL_URL}/tiny_face_detector_model-weights_manifest.json`),
-
-          faceapi.nets.faceLandmark68Net.loadFromUri(`${MODEL_URL}/face_landmark_68_model-weights_manifest.json`),
-
-          faceapi.nets.faceExpressionNet.loadFromUri(`${MODEL_URL}/face_expression_model-weights_manifest.json`),
-
-          faceapi.nets.ageGenderNet.loadFromUri(`${MODEL_URL}/age_gender_model-weights_manifest.json`),
-
-          faceapi.nets.faceRecognitionNet.loadFromUri(`${MODEL_URL}/face_recognition_model-weights_manifest.json`),
-
+          faceapi.nets.tinyFaceDetector.loadFromUri(
+            MODEL_URL
+          ),
+          faceapi.nets.faceLandmark68Net.loadFromUri(
+            MODEL_URL
+          ),
+          faceapi.nets.faceExpressionNet.loadFromUri(
+            MODEL_URL
+          ),
+          faceapi.nets.ageGenderNet.loadFromUri(
+            MODEL_URL
+          )
         ]);
 
         setInitialized(true);
-
-      }catch(err){
-
-        console.error("Model loading error",err);
-
+      } catch (error) {
+        console.error(
+          "Model load error:",
+          error
+        );
+      } finally {
+        setLoading(false);
       }
-
-    }
+    };
 
     loadModels();
+  }, []);
 
-  },[]);
-
-
-  /* ================= Webcam ================= */
-
-  useEffect(()=>{
-
-    if(!initialized) return;
+  /* ---------------- CAMERA ---------------- */
+  useEffect(() => {
+    if (!initialized) return;
 
     let stream;
 
-    async function startVideo(){
+    const startCamera = async () => {
+      try {
+        stream =
+          await navigator.mediaDevices.getUserMedia(
+            {
+              video: {
+                facingMode: "user"
+              }
+            }
+          );
 
-      try{
-
-        stream = await navigator.mediaDevices.getUserMedia({video:{}});
-
-        if(videoRef.current){
-
-          videoRef.current.srcObject = stream;
-
+        if (videoRef.current) {
+          videoRef.current.srcObject =
+            stream;
         }
-
-      }catch(err){
-
-        console.error("Webcam error",err);
-
+      } catch (error) {
+        console.error(
+          "Camera error:",
+          error
+        );
       }
-
-    }
-
-    startVideo();
-
-    return ()=>{
-
-      if(stream){
-
-        stream.getTracks().forEach(track=>track.stop());
-
-      }
-
     };
 
-  },[initialized]);
+    startCamera();
 
+    return () => {
+      if (stream) {
+        stream
+          .getTracks()
+          .forEach((track) =>
+            track.stop()
+          );
+      }
+    };
+  }, [initialized]);
 
-  /* ================= Detection Loop ================= */
+  /* ---------------- DETECTION ---------------- */
+  useEffect(() => {
+    if (!initialized) return;
 
-  useEffect(()=>{
+    const detect = async () => {
+      if (
+        !videoRef.current ||
+        videoRef.current.readyState < 2
+      ) {
+        return;
+      }
 
-    if(!initialized || !videoRef.current) return;
+      try {
+        const result = await faceapi
+          .detectSingleFace(
+            videoRef.current,
+            new faceapi.TinyFaceDetectorOptions(
+              {
+                inputSize: 224,
+                scoreThreshold: 0.5
+              }
+            )
+          )
+          .withFaceLandmarks()
+          .withFaceExpressions()
+          .withAgeAndGender();
 
-    const video = videoRef.current;
+        if (result) {
+          setFaceDetected(true);
 
-    const detectFace = async ()=>{
-
-      try{
-
-        const detection = await faceapi
-        .detectSingleFace(video,new faceapi.TinyFaceDetectorOptions({inputSize:160}))
-        .withFaceLandmarks()
-        .withFaceExpressions()
-        .withAgeAndGender();
-
-        if(detection){
-
-          const expressions = detection.expressions;
-
-          const dominant = Object.entries(expressions)
-          .reduce((max,curr)=>curr[1]>max[1]?curr:max,["neutral",0]);
-
-          const exp = dominant[0];
-          const conf = dominant[1];
-
-          setExpression(exp);
-
-          setExpressionConfidence((conf*100).toFixed(1));
-
-          let age = detection.age;
-
-          if(detection.gender==="male") age = Math.max(0,age-6);
-
-          setAgeGender({
-
-            age:age.toFixed(1),
-            gender:detection.gender
-
-          });
-
-          if(username){
-
-            localStorage.setItem("lastExpression",exp);
-
-            setWelcomeMessage(
-              `Welcome back, ${username}! You look ${exp} today.`
+          const dominant =
+            Object.entries(
+              result.expressions
+            ).reduce((a, b) =>
+              b[1] > a[1] ? b : a
             );
 
+          const exp = dominant[0];
+
+          const conf = (
+            dominant[1] * 100
+          ).toFixed(1);
+
+          /* ✅ AGE - 10 FIX */
+          const adjustedAge =
+            Math.max(
+              0,
+              Math.round(
+                result.age - 10
+              )
+            );
+
+          setExpression(exp);
+          setExpressionConfidence(
+            conf
+          );
+
+          setAgeGender({
+            age: adjustedAge,
+            gender:
+              result.gender
+          });
+
+          localStorage.setItem(
+            "lastExpression",
+            exp
+          );
+
+          if (username) {
+            setWelcomeMessage(
+              `Welcome back, ${username}`
+            );
           }
+        } else {
+          setFaceDetected(false);
 
-        }else{
-
-          setExpression("");
-          setExpressionConfidence(null);
-
-          setAgeGender({age:null,gender:null});
-
+          setAgeGender({
+            age: null,
+            gender: null
+          });
         }
-
-      }catch(err){
-
-        console.error("Detection error",err);
-
+      } catch (error) {
+        console.error(
+          "Detection error:",
+          error
+        );
       }
-
     };
 
-    const interval = setInterval(detectFace,1500);
+    const interval =
+      setInterval(detect, 1200);
 
-    return ()=>clearInterval(interval);
+    return () =>
+      clearInterval(interval);
+  }, [initialized, username]);
 
-  },[initialized,username]);
-
-
-  /* ================= Name Handler ================= */
-
-  const handleNameSubmit = (e)=>{
-
+  /* ---------------- NAME ---------------- */
+  const handleNameSubmit = (e) => {
     e.preventDefault();
 
     const name = inputName.trim();
 
-    if(!name) return;
+    if (!name) return;
 
-    localStorage.setItem("username",name);
+    localStorage.setItem(
+      "username",
+      name
+    );
 
     setUsername(name);
-
-    setWelcomeMessage(`Hello, ${name}! Nice to meet you.`);
-
     setEditingName(false);
 
+    setWelcomeMessage(
+      `Hello, ${name}`
+    );
   };
 
-  const handleChangeName = ()=>{
-
-    setEditingName(true);
-
-    setInputName(username);
-
+  const emojiMap = {
+    happy: "😊",
+    sad: "😔",
+    angry: "😠",
+    surprised: "😲",
+    fearful: "😨",
+    disgusted: "🤢",
+    neutral: "😐"
   };
 
-
-  /* ================= UI ================= */
-
-  return(
-
+  /* ---------------- UI ---------------- */
+  return (
     <div className="fp-container">
+      <div className="fp-glass">
+        <h2 className="fp-title">
+          ✨ Face AI Detection
+        </h2>
 
-      <video
-        ref={videoRef}
-        autoPlay
-        muted
-        playsInline
-        width="360"
-        height="280"
-        className="fp-video"
-      />
-
-      {!username || editingName ?(
-
-        <form
-          onSubmit={handleNameSubmit}
-          className="fp-form"
-        >
-
-          <label className="fp-label">
-            Enter your name:
-          </label>
-
-          <input
-            type="text"
-            value={inputName}
-            onChange={(e)=>setInputName(e.target.value)}
-            className="fp-input"
-            required
+        <div className="fp-camera-wrap">
+          <video
+            ref={videoRef}
+            autoPlay
+            muted
+            playsInline
+            className="fp-video"
           />
 
-          <button
-            type="submit"
-            className="fp-button"
-          >
-            Submit
-          </button>
+          <div
+            className={`fp-scan ${
+              faceDetected
+                ? "active"
+                : ""
+            }`}
+          ></div>
 
-        </form>
-
-      ):(
-
-        <div className="fp-info">
-
-          <h2 className="fp-welcome">
-            {welcomeMessage}
-          </h2>
-
-          <button
-            onClick={handleChangeName}
-            className="fp-edit"
-          >
-            ✏️
-          </button>
-
-          {expression &&(
-
-            <p className="fp-text">
-
-              Emotion: <strong>{expression}</strong>
-
-              {expressionConfidence &&
-              <span> ({expressionConfidence}%)</span>}
-
-            </p>
-
+          {loading && (
+            <div className="fp-overlay">
+              Loading AI Models...
+            </div>
           )}
-
-          {ageGender.age &&(
-
-            <p className="fp-text">
-
-              Age: <strong>{ageGender.age}</strong>,
-              Gender: <strong>{ageGender.gender}</strong>
-
-            </p>
-
-          )}
-
         </div>
 
-      )}
+        {!username || editingName ? (
+          <form
+            onSubmit={
+              handleNameSubmit
+            }
+            className="fp-form"
+          >
+            <label className="fp-label">
+              Enter your name
+            </label>
 
+            <input
+              type="text"
+              value={inputName}
+              onChange={(e) =>
+                setInputName(
+                  e.target.value
+                )
+              }
+              className="fp-input"
+              placeholder="Your name"
+              required
+            />
+
+            <button
+              type="submit"
+              className="fp-btn"
+            >
+              Save
+            </button>
+          </form>
+        ) : (
+          <div className="fp-card">
+            <div className="fp-head">
+              <div>
+                <h3 className="fp-name">
+                  {
+                    welcomeMessage
+                  }
+                </h3>
+
+                <p className="fp-sub">
+                  Live Analysis
+                </p>
+              </div>
+
+              <button
+                className="fp-edit"
+                onClick={() =>
+                  setEditingName(
+                    true
+                  )
+                }
+              >
+                ✏️
+              </button>
+            </div>
+
+            <div className="fp-grid">
+              <div className="fp-box">
+                <span className="fp-icon">
+                  {emojiMap[
+                    expression
+                  ] || "🙂"}
+                </span>
+
+                <p>Emotion</p>
+
+                <strong>
+                  {expression ||
+                    "Waiting"}
+                </strong>
+
+                {expressionConfidence && (
+                  <small>
+                    {
+                      expressionConfidence
+                    }
+                    %
+                  </small>
+                )}
+              </div>
+
+              <div className="fp-box">
+                <span className="fp-icon">
+                  🎂
+                </span>
+
+                <p>Age</p>
+
+                <strong>
+                  {ageGender.age ??
+                    "--"}
+                </strong>
+              </div>
+
+              <div className="fp-box">
+                <span className="fp-icon">
+                  🧑
+                </span>
+
+                <p>Gender</p>
+
+                <strong>
+                  {ageGender.gender ||
+                    "--"}
+                </strong>
+              </div>
+
+              <div className="fp-box">
+                <span className="fp-icon">
+                  {faceDetected
+                    ? "🟢"
+                    : "⚪"}
+                </span>
+
+                <p>Status</p>
+
+                <strong>
+                  {faceDetected
+                    ? "Detected"
+                    : "Searching"}
+                </strong>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
-
   );
-
 }

@@ -1,135 +1,290 @@
 let exampleData = [];
+let isLoaded = false;
+let loadingPromise = null;
 
-// Load example data from frontend static JSON or backend dynamically
-(async () => {
-  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || window.location.origin;
-  const files = ["/assets/example.json", `${BACKEND_URL}/api/newexample`];
+/* ----------------------------------
+   Load Knowledge Data
+----------------------------------- */
+async function loadExampleData(force = false) {
+  if (loadingPromise && !force) return loadingPromise;
 
-  for (let file of files) {
-    try {
-      const res = await fetch(file, { cache: "no-store" });
-      if (res.ok && res.headers.get("content-type")?.includes("application/json")) {
+  loadingPromise = (async () => {
+    const BACKEND_URL =
+      import.meta.env.VITE_BACKEND_URL || window.location.origin;
+
+    const sources = [
+      "/assets/example.json",
+      `${BACKEND_URL}/api/newexample`
+    ];
+
+    let merged = [];
+
+    for (const url of sources) {
+      try {
+        const res = await fetch(url, { cache: "no-store" });
+
+        if (!res.ok) continue;
+
+        const type = res.headers.get("content-type") || "";
+        if (!type.includes("application/json")) continue;
+
         const json = await res.json();
-        exampleData = [...exampleData, ...json];
-        console.log(`✅ voiceAgent loaded: ${file}`, json.length);
-      }
-    } catch (err) {
-      console.warn(`⚠️ Failed to load ${file}:`, err);
-    }
-  }
-  localStorage.setItem("exampleData", JSON.stringify(exampleData));
-  window.exampleData = exampleData;
-})();
 
-// Utility functions
-function levenshteinDistance(a, b) {
-  const dp = Array(a.length + 1).fill(null).map(() => Array(b.length + 1).fill(0));
-  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
-  for (let i = 1; i <= a.length; i++) {
-    for (let j = 1; j <= b.length; j++) {
-      dp[i][j] = a[i - 1] === b[j - 1]
-        ? dp[i - 1][j - 1]
-        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        if (Array.isArray(json)) {
+          merged.push(...json);
+        }
+      } catch (error) {
+        console.warn(`Load failed: ${url}`, error);
+      }
+    }
+
+    /* fallback from localStorage */
+    if (!merged.length) {
+      try {
+        const saved = localStorage.getItem("exampleData");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) merged = parsed;
+        }
+      } catch {}
+    }
+
+    /* validate */
+    merged = merged.filter(
+      (item) =>
+        item &&
+        typeof item.input === "string" &&
+        typeof item.response === "string"
+    );
+
+    /* deduplicate */
+    const map = new Map();
+
+    for (const item of merged) {
+      const key = normalize(item.input);
+      if (!map.has(key)) map.set(key, item);
+    }
+
+    exampleData = [...map.values()];
+    isLoaded = true;
+
+    try {
+      localStorage.setItem(
+        "exampleData",
+        JSON.stringify(exampleData)
+      );
+    } catch {}
+
+    window.exampleData = exampleData;
+
+    return exampleData;
+  })();
+
+  return loadingPromise.finally(() => {
+    loadingPromise = null;
+  });
+}
+
+/* auto load */
+loadExampleData();
+
+/* ----------------------------------
+   Text Utils
+----------------------------------- */
+function normalize(text = "") {
+  return text
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s]/g, " ")
+    .replace(/\s+/g, " ");
+}
+
+function tokenize(text = "") {
+  return normalize(text).split(" ").filter(Boolean);
+}
+
+/* ----------------------------------
+   Levenshtein Distance
+----------------------------------- */
+function levenshtein(a = "", b = "") {
+  const rows = a.length + 1;
+  const cols = b.length + 1;
+
+  const dp = Array.from({ length: rows }, () =>
+    Array(cols).fill(0)
+  );
+
+  for (let i = 0; i < rows; i++) dp[i][0] = i;
+  for (let j = 0; j < cols; j++) dp[0][j] = j;
+
+  for (let i = 1; i < rows; i++) {
+    for (let j = 1; j < cols; j++) {
+      dp[i][j] =
+        a[i - 1] === b[j - 1]
+          ? dp[i - 1][j - 1]
+          : 1 +
+            Math.min(
+              dp[i - 1][j],
+              dp[i][j - 1],
+              dp[i - 1][j - 1]
+            );
     }
   }
+
   return dp[a.length][b.length];
 }
 
-function normalize(str) {
-  return str.toLowerCase().trim().replace(/[^\w\s]/g, "");
-}
-
-// Word-overlap fuzzy scoring
-function wordOverlapScore(s1, s2) {
-  const words1 = new Set(normalize(s1).split(" "));
-  const words2 = new Set(normalize(s2).split(" "));
-  const common = [...words1].filter(word => words2.has(word));
-  return common.length / Math.max(words1.size, words2.size);
-}
-
-// Synonym replacement
+/* ----------------------------------
+   Synonyms
+----------------------------------- */
 const synonyms = {
-  "define": ["what is", "explain", "describe"],
-  "computer": ["pc", "laptop", "machine"],
-  "energy": ["power", "electricity"],
-  "solar": ["sunlight"]
+  define: ["what is", "explain", "describe", "meaning"],
+  computer: ["pc", "laptop", "machine"],
+  energy: ["power", "electricity"],
+  solar: ["sunlight", "sun"]
 };
 
-function replaceSynonyms(text) {
-  let normalized = normalize(text);
+function applySynonyms(text = "") {
+  let output = normalize(text);
+
   for (const key in synonyms) {
-    synonyms[key].forEach(syn => {
-      normalized = normalized.replace(new RegExp(`\\b${syn}\\b`, "gi"), key);
-    });
-  }
-  return normalized;
-}
-
-// Combined fuzzy score
-function fuzzyScore(s1, s2) {
-  const a = replaceSynonyms(s1);
-  const b = replaceSynonyms(s2);
-  const lev = (levenshteinDistance(a, b) / Math.max(a.length, 1));
-  const word = wordOverlapScore(a, b);
-  return 0.5 * (1 - lev) + 0.5 * word; // weighted combination
-}
-
-// Get top N matches
-function getTopMatches(input, data, topN = 3) {
-  const scored = data.map(item => ({ item, score: fuzzyScore(input, item.input) }));
-  scored.sort((a, b) => b.score - a.score);
-  return scored.filter(s => s.score >= 0.4).slice(0, topN);
-}
-
-// Slow response for human-like typing
-function slowResponse(text, onChunk) {
-  let i = 0;
-  const interval = setInterval(() => {
-    if (i < text.length) {
-      onChunk(text.slice(0, i + 1));
-      i++;
-    } else {
-      clearInterval(interval);
+    for (const word of synonyms[key]) {
+      const regex = new RegExp(`\\b${word}\\b`, "gi");
+      output = output.replace(regex, key);
     }
-  }, 50); // adjust for speed
+  }
+
+  return output;
 }
 
-// Main agent
-export default {
+/* ----------------------------------
+   Similarity Score
+----------------------------------- */
+function overlapScore(a, b) {
+  const wordsA = new Set(tokenize(a));
+  const wordsB = new Set(tokenize(b));
+
+  if (!wordsA.size || !wordsB.size) return 0;
+
+  const common = [...wordsA].filter((w) =>
+    wordsB.has(w)
+  ).length;
+
+  return common / Math.max(wordsA.size, wordsB.size);
+}
+
+function score(input, target) {
+  const a = applySynonyms(input);
+  const b = applySynonyms(target);
+
+  const maxLen = Math.max(a.length, b.length, 1);
+
+  const edit =
+    1 - levenshtein(a, b) / maxLen;
+
+  const overlap = overlapScore(a, b);
+
+  return edit * 0.45 + overlap * 0.55;
+}
+
+/* ----------------------------------
+   Find Matches
+----------------------------------- */
+function findMatches(input, topN = 3) {
+  return exampleData
+    .map((item) => ({
+      item,
+      score: score(input, item.input)
+    }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topN);
+}
+
+/* ----------------------------------
+   Typing Effect
+----------------------------------- */
+function streamText(text, onChunk) {
+  if (typeof onChunk !== "function") return;
+
+  let index = 0;
+
+  const timer = setInterval(() => {
+    index += 1;
+    onChunk(text.slice(0, index));
+
+    if (index >= text.length) {
+      clearInterval(timer);
+    }
+  }, 20);
+}
+
+/* ----------------------------------
+   Response Generator
+----------------------------------- */
+function buildResponse(input) {
+  const matches = findMatches(input, 3);
+
+  if (!matches.length) {
+    return "I could not find a matching answer.";
+  }
+
+  const best = matches[0];
+
+  if (best.score >= 0.72) {
+    return best.item.response;
+  }
+
+  if (best.score >= 0.5) {
+    const options = matches
+      .map((m) => `"${m.item.input}"`)
+      .join(", ");
+
+    return `I found related topics: ${options}. Please be more specific.`;
+  }
+
+  return `I am not fully sure. Did you mean "${best.item.input}"?`;
+}
+
+/* ----------------------------------
+   Main Agent
+----------------------------------- */
+const voiceAgent = {
   async act(input, onChunk = null) {
     if (!input || typeof input !== "string") {
-      const msg = "Sorry, I didn't hear anything. 😅";
-      if (onChunk) slowResponse(msg, onChunk);
+      const msg = "Please say something.";
+      streamText(msg, onChunk);
       return msg;
     }
 
-    const data = window.exampleData || exampleData || [];
-    if (!data.length) {
-      const msg = "Hmm… no knowledge data loaded yet. 🌱";
-      if (onChunk) slowResponse(msg, onChunk);
+    if (!isLoaded || !exampleData.length) {
+      await loadExampleData();
+    }
+
+    if (!exampleData.length) {
+      const msg = "Knowledge base is empty.";
+      streamText(msg, onChunk);
       return msg;
     }
 
-    const topMatches = getTopMatches(input, data);
+    const reply = buildResponse(input);
 
-    let response = "";
-    if (topMatches.length) {
-      if (topMatches[0].score >= 0.6) {
-        // Best match is good enough
-        response = topMatches[0].item.response;
-      } else {
-        // Friendly suggestions for partial matches
-        const suggestions = topMatches.map(m => `'${m.item.input}'`).join(", ");
-        response = `hmmm  yes I found a few things that might help you: ${suggestions}. Which one would you like me to explore? 😊`;
-      }
-    } else {
-      // No match found
-      const randomItem = data[Math.floor(Math.random() * data.length)];
-      response = `Hmm… I’m not sure about that 😅. Maybe you wanted to ask: '${randomItem.input}'?`;
-    }
+    streamText(reply, onChunk);
 
-    if (onChunk) slowResponse(response, onChunk);
-    return response;
+    return reply;
+  },
+
+  async reload() {
+    await loadExampleData(true);
+    return exampleData.length;
+  },
+
+  count() {
+    return exampleData.length;
+  },
+
+  all() {
+    return exampleData;
   }
 };
+
+export default voiceAgent;

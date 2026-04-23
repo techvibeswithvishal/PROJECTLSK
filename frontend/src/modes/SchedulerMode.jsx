@@ -1,5 +1,3 @@
-// src/modes/SchedulerMode.jsx
-
 import React from "react";
 import "./styling/schedulermode.css";
 
@@ -10,73 +8,97 @@ import SchedulerCalendar from "../components/SchedulerMode/SchedulerCalendar";
 import Scheduler from "../components/SchedulerMode/Scheduler";
 
 const SchedulerMode = () => {
+  const tasks = [];
 
-const tasks = [];
+  return (
+    <div className="scheduler-page">
+      <div className="scheduler-bg-orb orb1"></div>
+      <div className="scheduler-bg-orb orb2"></div>
+      <div className="scheduler-bg-grid"></div>
 
-return (
+      <div className="scheduler-shell">
+        <header className="scheduler-hero">
+          <div className="scheduler-badge">
+            ⚡ Productivity Mode
+          </div>
 
-<div className="scheduler-container">
+          <h1 className="scheduler-title">
+            Smart Life Scheduler
+          </h1>
 
-{/* Suggestions */}
+          <p className="scheduler-subtitle">
+            Plan your tasks, track your life,
+            organize your diary, and stay
+            consistent every day.
+          </p>
 
-<div className="scheduler-card">
+          <div className="scheduler-stats">
+            <div className="stat-card">
+              <span>📅</span>
+              <strong>Calendar</strong>
+            </div>
 
-<SuggestionsPanel tasks={tasks} />
+            <div className="stat-card">
+              <span>📝</span>
+              <strong>Diary</strong>
+            </div>
 
-</div>
+            <div className="stat-card">
+              <span>🎯</span>
+              <strong>Goals</strong>
+            </div>
 
-<hr className="scheduler-divider" />
+            <div className="stat-card">
+              <span>📈</span>
+              <strong>Growth</strong>
+            </div>
+          </div>
+        </header>
 
+        <section className="scheduler-grid">
+          <div className="scheduler-panel wide glass reveal">
+            <div className="panel-head">
+              <h3>✨ Suggestions</h3>
+              <span>AI Guidance</span>
+            </div>
+            <SuggestionsPanel tasks={tasks} />
+          </div>
 
-{/* Life in Weeks */}
+          <div className="scheduler-panel glass reveal delay1">
+            <div className="panel-head">
+              <h3>🧬 Life in Weeks</h3>
+              <span>Perspective</span>
+            </div>
+            <LifeInWeeks />
+          </div>
 
-<div className="scheduler-row">
+          <div className="scheduler-panel glass reveal delay2">
+            <div className="panel-head">
+              <h3>📔 Diary</h3>
+              <span>Daily Notes</span>
+            </div>
+            <Diary />
+          </div>
 
-<div className="scheduler-card">
+          <div className="scheduler-panel wide glass reveal delay3">
+            <div className="panel-head">
+              <h3>🗓 Calendar</h3>
+              <span>Visual Planner</span>
+            </div>
+            <SchedulerCalendar tasks={tasks} />
+          </div>
 
-<LifeInWeeks />
-
-</div>
-
-</div>
-
-<hr className="scheduler-divider" />
-
-
-{/* Diary */}
-
-<div className="scheduler-card">
-
-<Diary />
-
-</div>
-
-<hr className="scheduler-divider" />
-
-
-{/* Calendar */}
-
-<div className="scheduler-card">
-
-<SchedulerCalendar tasks={tasks} />
-
-</div>
-
-<hr className="scheduler-divider" />
-
-
-{/* Scheduler Form */}
-
-<div className="scheduler-card">
-
-<Scheduler />
-
-</div>
-
-</div>
-
-);
-
+          <div className="scheduler-panel wide glass reveal delay4">
+            <div className="panel-head">
+              <h3>🚀 Task Scheduler</h3>
+              <span>Create Actions</span>
+            </div>
+            <Scheduler />
+          </div>
+        </section>
+      </div>
+    </div>
+  );
 };
 
 export default SchedulerMode;
