@@ -21,7 +21,7 @@ const defaultFeatures = [
 const developerFeatures = [
  
    {
-    title: "💬 Chatroom  🔥",
+    title: "🫥 Ghost Room",
     description: "In this mode, you can enter with your name or stay anonymous. Your chat timeline starts when you join, and you can talk with real people from that moment onward. Once you close the chatroom, everything resets for a fresh start.",
     link: "https://chatroom-3sd4.onrender.com/"
   }
